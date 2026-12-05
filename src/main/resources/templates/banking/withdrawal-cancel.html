@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Cancel withdrawal', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 8 · CONFIRM CANCELLATION
+                    </p>
+                    <h1 th:text="${request.pending} ? 'Cancel this request?' : 'Request cannot be cancelled'">
+                    </h1>
+                </div>
+            </div>
+            <div class="panel narrow form-panel">
+                <dl class="details-list">
+                    <div>
+                        <dt>
+                            Reference
+                        </dt>
+                        <dd th:text="${request.id}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Amount
+                        </dt>
+                        <dd th:text="'RM ' + ${#numbers.formatDecimal(request.amount,1,'COMMA',2,'POINT')}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Destination
+                        </dt>
+                        <dd th:text="${request.bank} + ' · ' + ${request.maskedNumber}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account holder
+                        </dt>
+                        <dd th:text="${request.holder}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Submitted
+                        </dt>
+                        <dd th:text="${request.displayDate}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Status
+                        </dt>
+                        <dd>
+                            <span class="tag" th:classappend="${#strings.toLowerCase(request.status)}" th:text="${request.status}">
+                            </span>
+                        </dd>
+                    </div>
+                </dl>
+                <div class="alert warning-alert" th:if="${request.pending}">
+                    Cancelling releases the reserved amount. The request will remain visible in history.
+                </div>
+                <p th:unless="${request.pending}">
+                    Only a pending request can be cancelled.
+                </p>
+                <form method="post" th:action="@{/banking/withdrawals/{id}/cancel(id=${request.id})}">
+                    <div class="form-actions">
+                        <a class="button secondary-button" th:href="@{/banking/withdrawals/{id}(id=${request.id})}">
+                            Back to request
+                        </a>
+                        <button th:if="${request.pending}" class="button danger-button" type="submit">
+                            Confirm cancellation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </body>
+</html>

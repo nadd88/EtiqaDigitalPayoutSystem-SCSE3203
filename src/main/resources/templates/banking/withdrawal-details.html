@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Withdrawal details', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 8 · REQUEST DETAILS
+                    </p>
+                    <h1 th:text="${request.id}">
+                    </h1>
+                    <p>
+                        Destination details are retained as a snapshot.
+                    </p>
+                </div>
+                <a class="text-button" th:href="@{/banking/withdrawals}">
+                    ← Request history
+                </a>
+            </div>
+            <div class="panel narrow form-panel">
+                <dl class="details-list">
+                    <div>
+                        <dt>
+                            Reference
+                        </dt>
+                        <dd th:text="${request.id}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Amount
+                        </dt>
+                        <dd th:text="'RM ' + ${#numbers.formatDecimal(request.amount,1,'COMMA',2,'POINT')}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Destination
+                        </dt>
+                        <dd th:text="${request.bank} + ' · ' + ${request.maskedNumber}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account holder
+                        </dt>
+                        <dd th:text="${request.holder}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Submitted
+                        </dt>
+                        <dd th:text="${request.displayDate}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Status
+                        </dt>
+                        <dd>
+                            <span class="tag" th:classappend="${#strings.toLowerCase(request.status)}" th:text="${request.status}">
+                            </span>
+                        </dd>
+                    </div>
+                </dl>
+                <ol class="request-timeline">
+                    <li>
+                        Request recorded
+                    </li>
+                    <li th:if="${request.pending}">
+                        Pending · funds reserved
+                    </li>
+                    <li th:if="${request.status == 'Cancelled'}">
+                        Cancelled · funds released
+                    </li>
+                    <li th:if="${request.status == 'Completed'}">
+                        Completed · sample history
+                    </li>
+                </ol>
+                <div class="form-actions">
+                    <a class="button secondary-button" th:href="@{/banking/withdrawals}">
+                        Back to history
+                    </a>
+                    <a th:if="${request.pending}" class="button danger-outline" th:href="@{/banking/withdrawals/{id}/cancel(id=${request.id})}">
+                        Cancel request
+                    </a>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

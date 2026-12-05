@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Review withdrawal', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 8 · REVIEW
+                    </p>
+                    <h1>
+                        Check your withdrawal
+                    </h1>
+                    <p>
+                        Confirm the destination and amount before submitting.
+                    </p>
+                </div>
+            </div>
+            <ol class="steps">
+                <li>
+                    1 · Details
+                </li>
+                <li class="current">
+                    2 · Review
+                </li>
+                <li>
+                    3 · Confirmation
+                </li>
+            </ol>
+            <div class="panel narrow form-panel">
+                <h2>
+                    Request summary
+                </h2>
+                <dl class="details-list">
+                    <div>
+                        <dt>
+                            Destination bank
+                        </dt>
+                        <dd th:text="${review.account.bank}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account holder
+                        </dt>
+                        <dd th:text="${review.account.holder}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account number
+                        </dt>
+                        <dd th:text="${review.account.maskedNumber}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Requested amount
+                        </dt>
+                        <dd th:text="'RM ' + ${#numbers.formatDecimal(review.amount,1,'COMMA',2,'POINT')}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Available after request
+                        </dt>
+                        <dd th:text="'RM ' + ${#numbers.formatDecimal(demo.available.subtract(review.amount),1,'COMMA',2,'POINT')}">
+                        </dd>
+                    </div>
+                </dl>
+                <div class="alert warning-alert">
+                    Submitting creates a pending demo request and reserves the amount. No bank transfer is initiated.
+                </div>
+                <form method="post" th:action="@{/banking/withdrawals/submit}">
+                    <input type="hidden" name="token" th:value="${review.token}">
+                    <div class="form-actions">
+                        <a class="button secondary-button" th:href="@{/banking/withdrawals/new}">
+                            Back to edit
+                        </a>
+                        <button class="primary-button" type="submit">
+                            Submit demo request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Save bank account', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 7 · BANK ACCOUNT MANAGEMENT
+                    </p>
+                    <h1 th:text="${editing} ? 'Edit bank account' : 'Add bank account'">
+                    </h1>
+                    <p>
+                        Save a payout destination using sample details.
+                    </p>
+                </div>
+                <a class="text-button" th:href="@{/banking/accounts}">
+                    ← Back to accounts
+                </a>
+            </div>
+            <div class="form-columns">
+                <div class="panel form-panel">
+                    <h2>
+                        Bank details
+                    </h2>
+                    <div th:if="${locked}" class="alert warning-alert">
+                        A withdrawal is pending. Only the nickname and default setting can change until it is cancelled.
+                    </div>
+                    <form method="post" th:action="@{/banking/accounts/save}" th:object="${accountForm}">
+                        <input th:if="${editing}" type="hidden" name="id" th:value="${accountId}">
+                        <label for="bank">
+                            Bank name
+                            <span aria-hidden="true">
+                                *
+                            </span>
+                        </label>
+                        <select id="bank" th:field="*{bank}" required>
+                            <option value="">
+                                Select a bank
+                            </option>
+                            <option th:each="bankName : ${banks}" th:value="${bankName}" th:text="${bankName}">
+                            </option>
+                        </select>
+                        <label for="holder">
+                            Account holder name
+                            <span aria-hidden="true">
+                                *
+                            </span>
+                        </label>
+                        <input id="holder" th:field="*{holder}" required maxlength="80" autocomplete="off">
+                        <label for="number">
+                            Account number
+                            <span aria-hidden="true">
+                                *
+                            </span>
+                        </label>
+                        <input id="number" th:field="*{number}" required pattern="[0-9]{8,18}" inputmode="numeric" maxlength="18" autocomplete="off" aria-describedby="number-help">
+                        <small id="number-help">
+                            8–18 digits, without spaces. This is demo format validation.
+                        </small>
+                        <label for="nickname">
+                            Nickname
+                            <span class="muted">
+                                (optional)
+                            </span>
+                        </label>
+                        <input id="nickname" th:field="*{nickname}" maxlength="35" placeholder="e.g. Savings">
+                        <label class="checkbox-label">
+                            <input type="checkbox" th:field="*{defaultAccount}">
+                            Use as my default payout account
+                        </label>
+                        <div class="form-actions">
+                            <a class="button secondary-button" th:href="@{/banking/accounts}">
+                                Cancel
+                            </a>
+                            <button class="primary-button" type="submit" th:text="${editing} ? 'Save changes' : 'Save account'">
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <aside class="support-panel">
+                    <h2>
+                        Before you save
+                    </h2>
+                    <p>
+                        Required fields are marked with an asterisk. Duplicate bank-and-account combinations are not allowed.
+                    </p>
+                    <div class="alert info-alert">
+                        <b>
+                            No third-party linking
+                        </b>
+                        <p>
+                            Saving these details does not verify ownership or log you into a bank.
+                        </p>
+                    </div>
+                    <p>
+                        Leave real financial details out of the class demo.
+                    </p>
+                </aside>
+            </div>
+        </section>
+    </body>
+</html>
