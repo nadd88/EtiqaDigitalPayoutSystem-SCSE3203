@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Transaction | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar admin-sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">ADMIN MENU</p>
+        <nav>
+            <a th:href="@{/transactions/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/admin/manage}" class="nav-link">Transactions</a>
+            <a th:href="@{/transactions/admin/record}" class="nav-link active" aria-current="page">Record Transaction</a>
+            <a th:href="@{/transactions/admin/audit}" class="nav-link">Audit History</a>
+        </nav>
+        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="topbar">
+            <div><h2>Record Transaction</h2><p>Create a sample record for the frontend prototype.</p></div>
+            <div class="profile"><div class="avatar">A</div><div><strong>Etiqa Admin</strong><small>Administrator</small></div></div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Record a Transaction</h1>
+            <p>This demonstration stores records in this browser only. It does not initiate a payment.</p>
+        </section>
+
+        <section class="admin-form-card" aria-labelledby="recordFormHeading">
+            <h2 id="recordFormHeading">Transaction Information</h2>
+            <form id="recordTransactionForm" novalidate>
+                <div class="admin-form-grid">
+                    <div class="admin-form-field">
+                        <label for="customerId">Customer ID</label>
+                        <input id="customerId" name="customerId" type="text" maxlength="24" placeholder="e.g. CUST005" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="transactionType">Transaction Type</label>
+                        <select id="transactionType" name="type" required>
+                            <option value="">Select a type</option>
+                            <option value="payout">Payout</option>
+                            <option value="withdrawal">Withdrawal</option>
+                            <option value="reinvestment">Reinvestment</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="transactionAmount">Transaction Amount (RM)</label>
+                        <input id="transactionAmount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="transactionDate">Transaction Date</label>
+                        <input id="transactionDate" name="date" type="date" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="transactionTime">Transaction Time</label>
+                        <input id="transactionTime" name="time" type="time" required>
+                    </div>
+                    <div class="admin-form-field admin-form-wide">
+                        <label for="transactionDescription">Description or Remarks</label>
+                        <textarea id="transactionDescription" name="description" rows="4" maxlength="300" placeholder="Add context for the transaction record"></textarea>
+                    </div>
+                </div>
+                <p class="admin-form-hint">New records begin with Pending status. Amounts are sample data only.</p>
+                <button type="submit" class="primary-button">Review Transaction</button>
+            </form>
+            <p id="recordSuccess" class="admin-notice admin-success" role="status" hidden></p>
+        </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="recordReviewDialog" class="admin-dialog admin-small-dialog" aria-labelledby="recordReviewTitle">
+    <div class="admin-dialog-content">
+        <div class="admin-dialog-header">
+            <div><p class="admin-eyebrow">Please confirm</p><h2 id="recordReviewTitle">Review Transaction</h2></div>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Close review">&times;</button>
+        </div>
+        <p class="admin-modal-note">Check these details before adding the sample record.</p>
+        <dl class="admin-review-list">
+            <div><dt>Customer ID</dt><dd id="reviewCustomerId"></dd></div>
+            <div><dt>Transaction Type</dt><dd id="reviewType"></dd></div>
+            <div><dt>Amount</dt><dd id="reviewAmount"></dd></div>
+            <div><dt>Date and Time</dt><dd id="reviewDateTime"></dd></div>
+            <div><dt>Description</dt><dd id="reviewDescription"></dd></div>
+        </dl>
+        <div class="admin-modal-actions">
+            <button type="button" class="secondary-button" data-close-dialog>Go Back</button>
+            <button type="button" id="confirmRecordButton" class="primary-button">Confirm Record</button>
+        </div>
+    </div>
+</dialog>
+
+<script th:src="@{/js/admin-transactions.js}" defer></script>
+</body>
+</html>

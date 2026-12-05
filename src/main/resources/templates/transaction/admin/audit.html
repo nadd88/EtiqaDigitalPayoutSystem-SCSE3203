@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit History | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar admin-sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">ADMIN MENU</p>
+        <nav>
+            <a th:href="@{/transactions/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/admin/manage}" class="nav-link">Transactions</a>
+            <a th:href="@{/transactions/admin/record}" class="nav-link">Record Transaction</a>
+            <a th:href="@{/transactions/admin/audit}" class="nav-link active" aria-current="page">Audit History</a>
+        </nav>
+        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="topbar">
+            <div><h2>Audit History</h2><p>Review retained records and their latest audit information.</p></div>
+            <div class="profile"><div class="avatar">A</div><div><strong>Etiqa Admin</strong><small>Administrator</small></div></div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Transaction History &amp; Audit</h1>
+            <p>Original transaction details remain available even when a record is voided.</p>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div><h2>Audit Records</h2><p>Filter by ID, customer, type or current status.</p></div>
+            </div>
+            <div class="filter-panel admin-audit-filters">
+                <div class="filter-group">
+                    <label for="auditTransactionId">Transaction ID</label>
+                    <input id="auditTransactionId" type="search" placeholder="Search transaction ID" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label for="auditCustomerId">Customer ID</label>
+                    <input id="auditCustomerId" type="search" placeholder="Search customer ID" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label for="auditType">Transaction Type</label>
+                    <select id="auditType">
+                        <option value="all">All Types</option>
+                        <option value="payout">Payout</option>
+                        <option value="withdrawal">Withdrawal</option>
+                        <option value="reinvestment">Reinvestment</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="auditStatus">Current Status</label>
+                    <select id="auditStatus">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="voided">Voided</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="admin-table audit-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Customer ID</th>
+                        <th scope="col">Transaction Type</th>
+                        <th scope="col">Original Amount</th>
+                        <th scope="col">Original Date</th>
+                        <th scope="col">Current Status</th>
+                        <th scope="col">Last Updated</th>
+                        <th scope="col">Audit Remarks</th>
+                    </tr>
+                    </thead>
+                    <tbody id="auditTransactionsBody"></tbody>
+                </table>
+                <p id="auditEmpty" class="no-results" role="status" hidden>No audit records match the selected filters.</p>
+            </div>
+        </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/admin-transactions.js}" defer></script>
+</body>
+</html>

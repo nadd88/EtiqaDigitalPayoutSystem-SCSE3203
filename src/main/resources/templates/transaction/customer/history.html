@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            eTiQa
+            <span class="logo-smile"></span>
+            <small>eMoney</small>
+        </div>
+        <p class="menu-heading">MENU</p>
+        <nav>
+            <a th:href="@{/transactions/customer}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/customer/history}" class="nav-link active" aria-current="page">Transactions</a>
+            <a th:href="@{/transactions/customer/withdrawal}" class="nav-link">Request Withdrawal</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>Transactions</h2>
+                <p>Review your wallet activity and transaction status.</p>
+            </div>
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Alex Morgan</strong>
+                    <small>Customer</small>
+                </div>
+            </div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Transactions</h1>
+            <p>View payouts, withdrawals and reinvestments in one place.</p>
+        </section>
+
+        <section class="summary-cards" aria-label="Transaction summary">
+            <div class="summary-card balance-card">
+                <p>Total Transactions</p>
+                <h2>8</h2>
+                <small>All recorded activities</small>
+            </div>
+            <div class="summary-card">
+                <p>Completed Transactions</p>
+                <h2>3</h2>
+                <small>Successfully completed</small>
+            </div>
+            <div class="summary-card">
+                <p>Pending Transactions</p>
+                <h2>2</h2>
+                <small>Awaiting review</small>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2>Transaction activity</h2>
+                    <p>Use a category, search, or status filter to find a record.</p>
+                </div>
+            </div>
+
+            <div class="transaction-tabs" role="group" aria-label="Filter by transaction category">
+                <button type="button" class="transaction-tab is-active" data-category="all" aria-pressed="true">All Transactions</button>
+                <button type="button" class="transaction-tab" data-category="payout" aria-pressed="false">Payouts</button>
+                <button type="button" class="transaction-tab" data-category="withdrawal" aria-pressed="false">Withdrawals</button>
+                <button type="button" class="transaction-tab" data-category="reinvestment" aria-pressed="false">Reinvestments</button>
+            </div>
+
+            <div class="filter-panel">
+                <div class="filter-group">
+                    <label for="transactionSearch">Search by Transaction ID</label>
+                    <input type="search" id="transactionSearch" placeholder="e.g. TXN1001" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Filter by status</label>
+                    <select id="statusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="voided">Voided</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="transactionTable">
+                    <thead>
+                    <tr>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Transaction Type</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr data-id="TXN1001" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="04 Dec 2026" data-time="10:25 AM">
+                        <td>#TXN1001</td>
+                        <td>Payout</td>
+                        <td>04 Dec 2026</td>
+                        <td class="amount">+ RM 500.00</td>
+                        <td><span class="status completed">Completed</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1002" data-type="withdrawal" data-status="pending" data-customer-id="CUST2048" data-date="03 Dec 2026" data-time="02:10 PM">
+                        <td>#TXN1002</td>
+                        <td>Withdrawal</td>
+                        <td>03 Dec 2026</td>
+                        <td class="amount negative">- RM 200.00</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1003" data-type="reinvestment" data-status="processing" data-customer-id="CUST2048" data-date="02 Dec 2026" data-time="09:45 AM">
+                        <td>#TXN1003</td>
+                        <td>Reinvestment</td>
+                        <td>02 Dec 2026</td>
+                        <td class="amount negative">- RM 150.00</td>
+                        <td><span class="status processing">Processing</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1004" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="01 Dec 2026" data-time="12:05 PM">
+                        <td>#TXN1004</td>
+                        <td>Payout</td>
+                        <td>01 Dec 2026</td>
+                        <td class="amount">+ RM 800.00</td>
+                        <td><span class="status completed">Completed</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1005" data-type="withdrawal" data-status="cancelled" data-customer-id="CUST2048" data-date="29 Nov 2026" data-time="04:20 PM">
+                        <td>#TXN1005</td>
+                        <td>Withdrawal</td>
+                        <td>29 Nov 2026</td>
+                        <td class="amount negative">- RM 100.00</td>
+                        <td><span class="status cancelled">Cancelled</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1006" data-type="payout" data-status="voided" data-customer-id="CUST2048" data-date="28 Nov 2026" data-time="11:35 AM">
+                        <td>#TXN1006</td>
+                        <td>Payout</td>
+                        <td>28 Nov 2026</td>
+                        <td class="amount">+ RM 250.00</td>
+                        <td><span class="status voided">Voided</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1007" data-type="withdrawal" data-status="completed" data-customer-id="CUST2048" data-date="25 Nov 2026" data-time="03:05 PM">
+                        <td>#TXN1007</td>
+                        <td>Withdrawal</td>
+                        <td>25 Nov 2026</td>
+                        <td class="amount negative">- RM 75.00</td>
+                        <td><span class="status completed">Completed</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    <tr data-id="TXN1008" data-type="reinvestment" data-status="pending" data-customer-id="CUST2048" data-date="24 Nov 2026" data-time="09:00 AM">
+                        <td>#TXN1008</td>
+                        <td>Reinvestment</td>
+                        <td>24 Nov 2026</td>
+                        <td class="amount negative">- RM 120.00</td>
+                        <td><span class="status pending">Pending</span></td>
+                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p id="noResults" class="no-results" role="status" hidden>No transactions match your search and filters.</p>
+            </div>
+        </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="transactionDetails" class="transaction-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-content">
+        <div class="dialog-header">
+            <div>
+                <p class="dialog-eyebrow">Transaction details</p>
+                <h2 id="dialogTitle">Transaction</h2>
+            </div>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Close transaction details">&times;</button>
+        </div>
+        <dl class="detail-grid">
+            <div><dt>Customer ID</dt><dd id="detailCustomerId"></dd></div>
+            <div><dt>Transaction Type</dt><dd id="detailType"></dd></div>
+            <div><dt>Amount</dt><dd id="detailAmount"></dd></div>
+            <div><dt>Date</dt><dd id="detailDate"></dd></div>
+            <div><dt>Time</dt><dd id="detailTime"></dd></div>
+            <div><dt>Current Status</dt><dd id="detailStatus"></dd></div>
+        </dl>
+        <section class="timeline-section" aria-labelledby="timelineHeading">
+            <h3 id="timelineHeading">Status timeline</h3>
+            <ol id="statusTimeline" class="status-timeline"></ol>
+        </section>
+    </div>
+</dialog>
+
+<script th:src="@{/js/customer-history.js}" defer></script>
+</body>
+</html>

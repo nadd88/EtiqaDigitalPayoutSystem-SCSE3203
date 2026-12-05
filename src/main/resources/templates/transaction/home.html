@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Etiqa eMoney brings digital payouts, withdrawals and reinvestments together in one platform.">
+    <title>Etiqa eMoney | Digital Payout &amp; Wallet Management</title>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="Etiqa eMoney home">
+        <span class="brand-name">eTiQa</span>
+        <span class="brand-smile" aria-hidden="true"></span>
+        <span class="brand-product">eMoney</span>
+    </a>
+    <nav class="site-navigation" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#features">Features</a>
+    </nav>
+    <a class="header-link" th:href="@{/transactions/customer}">Customer Portal <span aria-hidden="true">↗</span></a>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot"></span> Digital payout &amp; wallet management</p>
+                <h1>Your Money.<br><span>Your Control.</span></h1>
+                <p class="hero-description">Manage your payouts, withdrawals and reinvestments with ease through Etiqa eMoney.</p>
+
+                <div class="portal-options" aria-label="Choose a portal">
+                    <article class="portal-card customer-card">
+                        <div class="portal-card-heading">
+                            <span class="portal-icon customer-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <span class="portal-label">For customers</span>
+                        </div>
+                        <h2>Customer Portal</h2>
+                        <p>Access your wallet, view transactions and manage withdrawal requests.</p>
+                        <a class="portal-button customer-button" th:href="@{/transactions/customer}">
+                            Enter Customer Portal <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+
+                    <article class="portal-card admin-card">
+                        <div class="portal-card-heading">
+                            <span class="portal-icon admin-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 10V9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <span class="portal-label">For administrators</span>
+                        </div>
+                        <h2>Admin Portal</h2>
+                        <p>Manage transactions, record financial activities and monitor transaction history.</p>
+                        <a class="portal-button admin-button" th:href="@{/transactions/admin}">
+                            Enter Admin Portal <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                </div>
+            </div>
+
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-sun"></div>
+                <div class="art-panel">
+                    <div class="art-panel-top">
+                        <span class="art-mark">e</span>
+                        <span class="art-panel-label">eMoney</span>
+                        <span class="art-menu"><i></i><i></i><i></i></span>
+                    </div>
+                    <div class="art-panel-line"></div>
+                    <div class="art-panel-content">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="art-panel-bottom">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+                <span class="art-spark spark-one"></span>
+                <span class="art-spark spark-two"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="overview-section" id="overview">
+        <div class="section-kicker">Platform Overview</div>
+        <div class="overview-content">
+            <h2>A clearer way to manage digital money.</h2>
+            <p>Etiqa eMoney provides a centralized platform for managing digital payouts, withdrawals and reinvestments. Customers can review their wallet activity, while administrators can record transactions and follow their history.</p>
+        </div>
+    </section>
+
+    <section class="features-section" id="features">
+        <div class="features-heading">
+            <div>
+                <div class="section-kicker">Built around your transactions</div>
+                <h2>Everything in one place.</h2>
+            </div>
+            <p>A simple view of the tools that support your digital payout and wallet experience.</p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <h3>Transaction Management</h3>
+                <p>Review transaction records and follow their current status from one view.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16v13H4zM4 10h16M8 15h3m8-11-4 4-3-3-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <h3>Payout Tracking</h3>
+                <p>See payout activity alongside withdrawals and reinvestments.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <h3>Secure Record Keeping</h3>
+                <p>Keep transaction activity organized with clear history and audit details.</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18v13H3zM3 10h18M7 16h4m7-13H6a3 3 0 0 0-3 3v1h18V6a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <h3>Wallet Management</h3>
+                <p>Access wallet activity and manage withdrawal requests through the customer portal.</p>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-main">
+        <a class="brand footer-brand" th:href="@{/}" aria-label="Etiqa eMoney home">
+            <span class="brand-name">eTiQa</span>
+            <span class="brand-smile" aria-hidden="true"></span>
+            <span class="brand-product">eMoney</span>
+        </a>
+        <p>A centralized platform for digital payouts, withdrawals and reinvestments.</p>
+        <nav class="footer-navigation" aria-label="Portal links">
+            <a th:href="@{/transactions/customer}">Customer Portal</a>
+            <a th:href="@{/transactions/admin}">Admin Portal</a>
+        </nav>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Etiqa eMoney</span>
+        <span>Digital Payout &amp; Wallet Management</span>
+    </div>
+</footer>
+</body>
+</html>

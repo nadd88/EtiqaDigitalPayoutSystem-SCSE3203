@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Transactions | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar admin-sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">ADMIN MENU</p>
+        <nav>
+            <a th:href="@{/transactions/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/admin/manage}" class="nav-link active" aria-current="page">Transactions</a>
+            <a th:href="@{/transactions/admin/record}" class="nav-link">Record Transaction</a>
+            <a th:href="@{/transactions/admin/audit}" class="nav-link">Audit History</a>
+        </nav>
+        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="topbar">
+            <div><h2>Transactions</h2><p>Review and manage retained transaction records.</p></div>
+            <div class="profile"><div class="avatar">A</div><div><strong>Etiqa Admin</strong><small>Administrator</small></div></div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Transaction Management</h1>
+            <p>All actions are simulated locally in your browser; no financial operation is performed.</p>
+        </section>
+
+        <p id="managementNotice" class="admin-notice" role="status" hidden></p>
+
+        <section class="section">
+            <div class="section-header admin-section-header">
+                <div><h2>Transaction Records</h2><p>Voided records stay in this list and in Audit History.</p></div>
+                <a class="primary-button admin-link-button" th:href="@{/transactions/admin/record}">Record Transaction</a>
+            </div>
+            <div class="transaction-tabs admin-tabs" role="group" aria-label="Filter by transaction category">
+                <button type="button" class="transaction-tab is-active" data-category="all" aria-pressed="true">All Transactions</button>
+                <button type="button" class="transaction-tab" data-category="payout" aria-pressed="false">Payouts</button>
+                <button type="button" class="transaction-tab" data-category="withdrawal" aria-pressed="false">Withdrawals</button>
+                <button type="button" class="transaction-tab" data-category="reinvestment" aria-pressed="false">Reinvestments</button>
+            </div>
+            <div class="filter-panel admin-filter-panel">
+                <div class="filter-group">
+                    <label for="searchTransactionId">Transaction ID</label>
+                    <input id="searchTransactionId" type="search" placeholder="Search transaction ID" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label for="searchCustomerId">Customer ID</label>
+                    <input id="searchCustomerId" type="search" placeholder="Search customer ID" autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <label for="filterType">Transaction Type</label>
+                    <select id="filterType">
+                        <option value="all">All Types</option>
+                        <option value="payout">Payout</option>
+                        <option value="withdrawal">Withdrawal</option>
+                        <option value="reinvestment">Reinvestment</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="voided">Voided</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterDate">Transaction Date</label>
+                    <input id="filterDate" type="date">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Customer ID</th>
+                        <th scope="col">Transaction Type</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Date and Time</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="adminTransactionsBody"></tbody>
+                </table>
+                <p id="transactionsEmpty" class="no-results" role="status" hidden>No transactions match the selected filters.</p>
+            </div>
+        </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="transactionDetailsDialog" class="admin-dialog" aria-labelledby="transactionDetailsTitle">
+    <div class="admin-dialog-content">
+        <div class="admin-dialog-header">
+            <div><p class="admin-eyebrow">Transaction details</p><h2 id="transactionDetailsTitle"></h2></div>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Close details">&times;</button>
+        </div>
+        <dl class="admin-detail-grid">
+            <div><dt>Customer ID</dt><dd id="detailsCustomerId"></dd></div>
+            <div><dt>Transaction Type</dt><dd id="detailsType"></dd></div>
+            <div><dt>Amount</dt><dd id="detailsAmount"></dd></div>
+            <div><dt>Transaction Date and Time</dt><dd id="detailsDateTime"></dd></div>
+            <div><dt>Current Status</dt><dd id="detailsStatus"></dd></div>
+            <div><dt>Last Updated</dt><dd id="detailsLastUpdated"></dd></div>
+            <div class="admin-detail-wide"><dt>Description or Remarks</dt><dd id="detailsDescription"></dd></div>
+            <div id="detailsVoidReasonRow" class="admin-detail-wide" hidden><dt>Void Reason</dt><dd id="detailsVoidReason"></dd></div>
+        </dl>
+        <section class="admin-timeline-section">
+            <h3>Status Change History</h3>
+            <ol id="detailsHistory" class="admin-history-list"></ol>
+        </section>
+    </div>
+</dialog>
+
+<dialog id="statusUpdateDialog" class="admin-dialog admin-small-dialog" aria-labelledby="statusUpdateTitle">
+    <form id="statusUpdateForm" class="admin-dialog-content">
+        <div class="admin-dialog-header">
+            <div><p class="admin-eyebrow">Transaction status</p><h2 id="statusUpdateTitle">Update Status</h2></div>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Close status update">&times;</button>
+        </div>
+        <p id="statusUpdateTransactionId" class="admin-modal-note"></p>
+        <div class="filter-group">
+            <label for="nextStatus">New Status</label>
+            <select id="nextStatus" required></select>
+        </div>
+        <div class="admin-modal-actions">
+            <button type="button" class="secondary-button" data-close-dialog>Cancel</button>
+            <button type="submit" class="primary-button">Save Status</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="voidTransactionDialog" class="admin-dialog admin-small-dialog" aria-labelledby="voidTransactionTitle">
+    <form id="voidTransactionForm" class="admin-dialog-content">
+        <div class="admin-dialog-header">
+            <div><p class="admin-eyebrow">Audit-safe action</p><h2 id="voidTransactionTitle">Void Transaction</h2></div>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Close void confirmation">&times;</button>
+        </div>
+        <p id="voidTransactionMessage" class="admin-modal-note"></p>
+        <p class="admin-warning">Voiding changes the status only. The original transaction will remain in the records and Audit History.</p>
+        <div class="filter-group">
+            <label for="voidReason">Reason for voiding</label>
+            <textarea id="voidReason" rows="3" minlength="5" maxlength="240" required placeholder="Explain why this record is invalid"></textarea>
+        </div>
+        <div class="admin-modal-actions">
+            <button type="button" class="secondary-button" data-close-dialog>Keep Transaction</button>
+            <button type="submit" class="danger-button">Confirm Void</button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/admin-transactions.js}" defer></script>
+</body>
+</html>

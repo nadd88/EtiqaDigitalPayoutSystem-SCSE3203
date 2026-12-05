@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | Etiqa eMoney</title>
+
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            eTiQa
+            <span class="logo-smile"></span>
+            <small>eMoney</small>
+        </div>
+        <p class="menu-heading">MENU</p>
+
+        <nav>
+        <a th:href="@{/transactions/customer}" class="nav-link active">
+            Dashboard
+        </a>
+
+        <a th:href="@{/transactions/customer/history}" class="nav-link">
+            Transactions
+        </a>
+
+        <a th:href="@{/transactions/customer/withdrawal}" class="nav-link">
+            Request Withdrawal
+        </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navigation -->
+        <header class="topbar">
+            <div>
+                <h2>Customer Dashboard</h2>
+                <p>Manage your wallet and transactions.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Alex Morgan</strong>
+                    <small>Customer</small>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Welcome Section -->
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Welcome back, Alex!</h1>
+            <p>Here's an overview of your eMoney account.</p>
+        </section>
+
+
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+
+            <div class="summary-card balance-card">
+                <p>Available Wallet Balance</p>
+                <h2>RM 2,450.00</h2>
+                <small>Your current available balance</small>
+            </div>
+
+            <div class="summary-card">
+                <p>Pending Payouts</p>
+                <h2>RM 350.00</h2>
+                <small>Awaiting processing</small>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Transactions</p>
+                <h2>24</h2>
+                <small>All recorded transactions</small>
+            </div>
+
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="section">
+            <h2>Quick Actions</h2>
+
+            <div class="quick-actions">
+
+                <a th:href="@{/transactions/customer/withdrawal}" class="action-card">
+                    <span class="action-icon">↓</span>
+                    <div>
+                        <strong>Request Withdrawal</strong>
+                        <small>Request money from your wallet</small>
+                    </div>
+                </a>
+
+                <a th:href="@{/transactions/customer/history}" class="action-card">
+                    <span class="action-icon">↗</span>
+                    <div>
+                        <strong>Transactions</strong>
+                        <small>View your payouts, withdrawals and reinvestments</small>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Recent Transactions -->
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Your latest wallet activities</p>
+                </div>
+
+                <a th:href="@{/transactions/customer/history}" class="view-all">View All</a>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>#TXN1001</td>
+                            <td>Payout</td>
+                            <td>04 Dec 2026</td>
+                            <td class="amount">+ RM 500.00</td>
+                            <td><span class="status completed">Completed</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#TXN1002</td>
+                            <td>Withdrawal</td>
+                            <td>03 Dec 2026</td>
+                            <td class="amount negative">- RM 200.00</td>
+                            <td><span class="status pending">Pending</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#TXN1003</td>
+                            <td>Reinvestment</td>
+                            <td>02 Dec 2026</td>
+                            <td class="amount negative">- RM 150.00</td>
+                            <td><span class="status processing">Processing</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>

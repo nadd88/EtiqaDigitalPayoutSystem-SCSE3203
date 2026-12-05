@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar admin-sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">ADMIN MENU</p>
+        <nav>
+            <a th:href="@{/transactions/admin}" class="nav-link active" aria-current="page">Dashboard</a>
+            <a th:href="@{/transactions/admin/manage}" class="nav-link">Transactions</a>
+            <a th:href="@{/transactions/admin/record}" class="nav-link">Record Transaction</a>
+            <a th:href="@{/transactions/admin/audit}" class="nav-link">Audit History</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
+        </div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="topbar">
+            <div>
+                <h2>Admin Dashboard</h2>
+                <p>Transaction recording, status and audit overview.</p>
+            </div>
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div><strong>Etiqa Admin</strong><small>Administrator</small></div>
+            </div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Transaction Overview</h1>
+            <p>Monitor the sample transaction records in this frontend prototype.</p>
+        </section>
+
+        <section class="summary-cards admin-summary-grid" aria-label="Transaction summary">
+            <div class="summary-card balance-card">
+                <p>Total Transactions</p>
+                <h2 data-summary="total">0</h2>
+                <small>All retained records</small>
+            </div>
+            <div class="summary-card">
+                <p>Completed Transactions</p>
+                <h2 data-summary="completed">0</h2>
+                <small>Successfully completed</small>
+            </div>
+            <div class="summary-card">
+                <p>Pending Transactions</p>
+                <h2 data-summary="pending">0</h2>
+                <small>Awaiting processing</small>
+            </div>
+            <div class="summary-card">
+                <p>Processing Transactions</p>
+                <h2 data-summary="processing">0</h2>
+                <small>Currently processing</small>
+            </div>
+            <div class="summary-card">
+                <p>Voided Transactions</p>
+                <h2 data-summary="voided">0</h2>
+                <small>Preserved in audit history</small>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header admin-section-header">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Latest sample activity, including voided records.</p>
+                </div>
+                <a class="primary-button admin-link-button" th:href="@{/transactions/admin/record}">Record Transaction</a>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Transaction ID</th>
+                        <th scope="col">Customer ID</th>
+                        <th scope="col">Transaction Type</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="recentTransactionsBody"></tbody>
+                </table>
+                <p id="recentTransactionsEmpty" class="no-results" hidden>No transactions have been recorded.</p>
+            </div>
+        </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/admin-transactions.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Withdrawal | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            eTiQa
+            <span class="logo-smile"></span>
+            <small>eMoney</small>
+        </div>
+        <p class="menu-heading">MENU</p>
+        <nav>
+            <a th:href="@{/transactions/customer}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/customer/history}" class="nav-link">Transactions</a>
+            <a th:href="@{/transactions/customer/withdrawal}" class="nav-link active" aria-current="page">Request Withdrawal</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>Request Withdrawal</h2>
+                <p>Prepare a demo withdrawal request from your wallet.</p>
+            </div>
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Alex Morgan</strong>
+                    <small>Customer</small>
+                </div>
+            </div>
+        </header>
+        <div class="main-scroll-content">
+
+        <section class="welcome-section">
+            <h1>Request Withdrawal</h1>
+            <p>This frontend-only form does not send a request or move money.</p>
+        </section>
+
+        <section class="withdrawal-card" aria-labelledby="withdrawalFormHeading">
+            <h2 id="withdrawalFormHeading">Withdrawal details</h2>
+            <p class="available-balance">Available sample balance: <strong>RM 2,450.00</strong></p>
+
+            <form id="withdrawalForm">
+                <div class="withdrawal-field">
+                    <label for="withdrawalAmount">Amount (RM)</label>
+                    <input id="withdrawalAmount" name="amount" type="number" min="1" max="2450" step="0.01" required>
+                    <small>Enter an amount from RM 1.00 to RM 2,450.00.</small>
+                </div>
+                <div class="withdrawal-field">
+                    <label for="withdrawalMethod">Withdrawal method</label>
+                    <select id="withdrawalMethod" name="method" required>
+                        <option value="">Select a method</option>
+                        <option value="bank">Bank transfer ending in 4821</option>
+                        <option value="wallet">Linked wallet ending in 0934</option>
+                    </select>
+                </div>
+                <div class="withdrawal-field">
+                    <label for="withdrawalNote">Note (optional)</label>
+                    <textarea id="withdrawalNote" name="note" rows="3" maxlength="160" placeholder="Add a note for this demo request"></textarea>
+                </div>
+                <button type="submit" class="primary-button">Simulate Request</button>
+                <p id="withdrawalFeedback" class="withdrawal-feedback" role="status" hidden></p>
+            </form>
+        </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/customer-withdrawal.js}" defer></script>
+</body>
+</html>
