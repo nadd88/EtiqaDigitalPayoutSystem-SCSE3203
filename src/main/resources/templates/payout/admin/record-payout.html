@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Payout | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-payouts.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar admin-sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">ADMIN MENU</p>
+        <nav>
+            <a th:href="@{/transactions/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/admin/manage}" class="nav-link">Transactions</a>
+            <a th:href="@{/payouts/admin}" class="nav-link">Payout Management</a>
+            <a th:href="@{/transactions/admin/record}" class="nav-link">Record Transaction</a>
+            <a th:href="@{/transactions/admin/audit}" class="nav-link">Audit History</a>
+        </nav>
+        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
+    </aside>
+    <main class="main-content admin-main">
+        <header class="topbar"><div><h2>Record Payout</h2><p>Create an independent payout sample record.</p></div><div class="profile"><div class="avatar">A</div><div><strong>Etiqa Admin</strong><small>Administrator</small></div></div></header>
+        <div class="main-scroll-content">
+            <section class="welcome-section"><h1>Record a Payout</h1><p>This demonstration does not initiate a bank transfer or transaction.</p></section>
+            <section class="admin-form-card">
+                <h2>Payout Information</h2>
+                <form id="recordPayoutForm" novalidate>
+                    <div class="admin-form-grid">
+                        <div class="admin-form-field"><label for="payoutCustomerId">Customer ID</label><input id="payoutCustomerId" type="text" maxlength="24" placeholder="e.g. CUS1001" required></div>
+                        <div class="admin-form-field"><label for="payoutType">Payout Type</label><select id="payoutType" required><option value="">Select a payout type</option><option>Insurance Benefit</option><option>Maturity Benefit</option><option>Cash Benefit</option><option>Other</option></select></div>
+                        <div class="admin-form-field"><label for="payoutAmount">Payout Amount (RM)</label><input id="payoutAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+                        <div class="admin-form-field"><label for="payoutDate">Payout Date</label><input id="payoutDate" type="date" required></div>
+                        <div class="admin-form-field"><label for="payoutTime">Payout Time</label><input id="payoutTime" type="time" required></div>
+                        <div class="admin-form-field"><label for="paymentMethod">Payment Method</label><select id="paymentMethod" required><option value="">Select a method</option><option>Bank Transfer</option><option>Cheque</option><option>Other</option></select></div>
+                        <div class="admin-form-field admin-form-wide"><label for="paymentReference">Payment Reference <span>(optional)</span></label><input id="paymentReference" type="text" maxlength="80" placeholder="e.g. BT-2026-001"></div>
+                        <div class="admin-form-field admin-form-wide"><label for="payoutRemarks">Remarks</label><textarea id="payoutRemarks" rows="4" maxlength="300" placeholder="Add remarks for this payout"></textarea></div>
+                    </div>
+                    <p class="admin-form-hint">New payouts begin with Pending status. Payout records remain independent from transactions.</p>
+                    <button type="submit" class="primary-button">Review Payout</button>
+                    <a class="secondary-button payout-return-link" th:href="@{/payouts/admin}">Return to Payout Management</a>
+                </form>
+                <p id="recordPayoutSuccess" class="admin-notice admin-success" role="status" hidden></p>
+            </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="recordPayoutReviewDialog" class="admin-dialog admin-small-dialog">
+    <div class="admin-dialog-content">
+        <div class="admin-dialog-header"><div><p class="admin-eyebrow">Please confirm</p><h2>Review Payout</h2></div><button type="button" class="dialog-close" data-close-payout-dialog aria-label="Close review">&times;</button></div>
+        <dl class="admin-review-list">
+            <div><dt>Payout ID</dt><dd id="reviewPayoutId"></dd></div><div><dt>Customer ID</dt><dd id="reviewPayoutCustomer"></dd></div>
+            <div><dt>Payout Type</dt><dd id="reviewPayoutType"></dd></div><div><dt>Amount</dt><dd id="reviewPayoutAmount"></dd></div>
+            <div><dt>Date and Time</dt><dd id="reviewPayoutDate"></dd></div><div><dt>Payment Method</dt><dd id="reviewPayoutMethod"></dd></div>
+            <div class="admin-detail-wide"><dt>Payment Reference</dt><dd id="reviewPayoutReference"></dd></div>
+            <div class="admin-detail-wide"><dt>Remarks</dt><dd id="reviewPayoutRemarks"></dd></div>
+        </dl>
+        <div class="admin-modal-actions"><button type="button" class="secondary-button" data-close-payout-dialog>Go Back</button><button type="button" id="confirmRecordPayout" class="primary-button">Confirm Payout</button></div>
+    </div>
+</dialog>
+<script th:src="@{/js/admin-payouts.js}" defer></script>
+</body>
+</html>

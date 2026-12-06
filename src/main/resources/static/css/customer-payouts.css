@@ -1,0 +1,38 @@
+.customer-payout-filter {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+    padding: 20px;
+    border: 1px solid var(--etiqa-border);
+    border-radius: 12px;
+    background: white;
+}
+
+.customer-detail-wide {
+    grid-column: 1 / -1;
+}
+
+#customerPayoutTable {
+    min-width: 960px;
+}
+
+.status.rejected {
+    background: #FCE8E6;
+    color: #A33B32;
+}
+
+.status.voided {
+    background: #ECECEC;
+    color: #555;
+}
+
+@media (max-width: 760px) {
+    .customer-payout-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-detail-wide {
+        grid-column: auto;
+    }
+}

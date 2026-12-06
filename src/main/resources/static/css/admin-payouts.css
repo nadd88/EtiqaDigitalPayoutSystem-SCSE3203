@@ -1,0 +1,106 @@
+.payout-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.payout-summary-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--etiqa-border);
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+.payout-summary-card p {
+    color: var(--etiqa-muted);
+    font-size: 13px;
+}
+
+.payout-summary-card h2 {
+    margin: 12px 0 7px;
+    color: var(--etiqa-black);
+    font-size: 25px;
+}
+
+.payout-summary-card small {
+    color: var(--etiqa-muted);
+    font-size: 12px;
+}
+
+.payout-total-card {
+    border: none;
+    background: var(--etiqa-black);
+}
+
+.payout-total-card p,
+.payout-total-card small,
+.payout-total-card h2 {
+    color: white;
+}
+
+.payout-total-card h2 {
+    color: var(--etiqa-yellow);
+}
+
+.admin-payout-filter-panel {
+    grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr));
+}
+
+.payout-table {
+    min-width: 1180px;
+}
+
+.payout-table th,
+.payout-table td {
+    white-space: nowrap;
+}
+
+.payout-table .amount {
+    color: var(--etiqa-black);
+    font-weight: 700;
+}
+
+.status.rejected {
+    background: #FCE8E6;
+    color: #A33B32;
+}
+
+.payout-reason-group {
+    margin-top: 14px;
+}
+
+.payout-return-link {
+    display: inline-flex;
+    margin-left: 8px;
+    text-decoration: none;
+}
+
+@media (max-width: 1200px) {
+    .payout-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .admin-payout-filter-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .payout-summary-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .payout-return-link {
+        width: 100%;
+        margin: 10px 0 0;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .payout-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

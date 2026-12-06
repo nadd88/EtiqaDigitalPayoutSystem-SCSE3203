@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payouts | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-payouts.css}">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
+        <p class="menu-heading">MENU</p>
+        <nav>
+            <a th:href="@{/transactions/customer}" class="nav-link">Dashboard</a>
+            <a th:href="@{/transactions/customer/history}" class="nav-link">Transactions</a>
+            <a th:href="@{/payouts/customer}" class="nav-link active" aria-current="page">Payouts</a>
+            <a th:href="@{/transactions/customer/withdrawal}" class="nav-link">Request Withdrawal</a>
+        </nav>
+        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
+    </aside>
+    <main class="main-content">
+        <header class="topbar"><div><h2>My Payouts</h2><p>Track your independent payout records.</p></div><div class="profile"><div class="avatar">A</div><div><strong>Alex Morgan</strong><small>Customer · CUS1001</small></div></div></header>
+        <div class="main-scroll-content">
+            <section class="welcome-section"><h1>Payouts</h1><p>Sample data for the logged-in customer CUS1001.</p></section>
+            <section class="customer-payout-filter">
+                <div class="filter-group"><label for="customerPayoutSearch">Search by Payout ID</label><input id="customerPayoutSearch" type="search" placeholder="e.g. PAY1001" autocomplete="off"></div>
+                <div class="filter-group"><label for="customerPayoutStatus">Filter by status</label><select id="customerPayoutStatus"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="voided">Voided</option></select></div>
+            </section>
+            <section class="section">
+                <div class="section-header"><div><h2>Payout records</h2><p>View payout details and status history.</p></div></div>
+                <div class="table-container">
+                    <table id="customerPayoutTable"><thead><tr><th>Payout ID</th><th>Payout Type</th><th>Payout Date</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Action</th></tr></thead><tbody id="customerPayoutsBody"></tbody></table>
+                    <p id="customerPayoutEmpty" class="no-results" hidden>No payouts match your search and filters.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<dialog id="customerPayoutDetails" class="transaction-dialog">
+    <div class="dialog-content">
+        <div class="dialog-header"><div><p class="dialog-eyebrow">Payout details</p><h2 id="customerPayoutDetailsTitle"></h2></div><button type="button" class="dialog-close" data-close-customer-payout aria-label="Close payout details">&times;</button></div>
+        <dl class="detail-grid">
+            <div><dt>Payout Type</dt><dd id="customerDetailType"></dd></div><div><dt>Amount</dt><dd id="customerDetailAmount"></dd></div>
+            <div><dt>Payout Date and Time</dt><dd id="customerDetailDate"></dd></div><div><dt>Payment Method</dt><dd id="customerDetailMethod"></dd></div>
+            <div><dt>Payment Reference</dt><dd id="customerDetailReference"></dd></div><div><dt>Current Status</dt><dd id="customerDetailStatus"></dd></div>
+            <div class="customer-detail-wide"><dt>Remarks</dt><dd id="customerDetailRemarks"></dd></div>
+            <div id="customerVoidReasonRow" class="customer-detail-wide" hidden><dt>Void Reason</dt><dd id="customerDetailVoidReason"></dd></div>
+        </dl>
+        <section class="timeline-section"><h3>Status history</h3><ol id="customerPayoutHistory" class="status-timeline"></ol></section>
+    </div>
+</dialog>
+<script th:src="@{/js/customer-payouts.js}" defer></script>
+</body>
+</html>
