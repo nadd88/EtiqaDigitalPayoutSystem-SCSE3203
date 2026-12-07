@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Withdrawal history', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 8 · REQUEST HISTORY
+                    </p>
+                    <h1>
+                        Your withdrawal requests
+                    </h1>
+                    <p>
+                        View references, amounts, destinations and status.
+                    </p>
+                </div>
+                <a class="button primary-button" th:href="@{/banking/withdrawals/new}">
+                    + New request
+                </a>
+            </div>
+            <div class="balance-strip" aria-label="Sample balance summary">
+                <div>
+                    <span>
+                        Available sample funds
+                    </span>
+                    <strong class="money-green" th:text="'RM ' + ${#numbers.formatDecimal(demo.available,1,'COMMA',2,'POINT')}">
+                    </strong>
+                </div>
+                <div>
+                    <span>
+                        Reserved for pending requests
+                    </span>
+                    <strong class="money-amber" th:text="'RM ' + ${#numbers.formatDecimal(demo.reserved,1,'COMMA',2,'POINT')}">
+                    </strong>
+                </div>
+                <div>
+                    <span>
+                        Saved bank accounts
+                    </span>
+                    <strong th:text="${demo.accounts.size()}">
+                    </strong>
+                </div>
+            </div>
+            <nav class="status-filters" aria-label="Filter requests by status">
+                <a th:each="status : ${statuses}" th:href="@{/banking/withdrawals(status=${status})}" th:classappend="${filter == status} ? 'selected'" th:attr="aria-current=${filter == status} ? 'page' : null" th:text="${status}">
+                </a>
+            </nav>
+            <div th:if="${requests.isEmpty()}" class="empty-state">
+                <h2>
+                    No requests in this view
+                </h2>
+                <p>
+                    Select another status or create a new withdrawal request.
+                </p>
+                <a th:href="@{/banking/withdrawals/new}" class="button primary-button">
+                    Request withdrawal
+                </a>
+            </div>
+            <div class="table-container" th:unless="${requests.isEmpty()}">
+                <table>
+                    <caption class="sr-only">
+                        Withdrawal request history
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">
+                                Reference / submitted
+                            </th>
+                            <th scope="col">
+                                Destination
+                            </th>
+                            <th scope="col">
+                                Amount
+                            </th>
+                            <th scope="col">
+                                Status
+                            </th>
+                            <th scope="col">
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="request : ${requests}">
+                            <td>
+                                <strong th:text="${request.id}">
+                                </strong>
+                                <small th:text="${request.displayDate}">
+                                </small>
+                            </td>
+                            <td>
+                                <span th:text="${request.bank}">
+                                </span>
+                                <small th:text="${request.maskedNumber}">
+                                </small>
+                            </td>
+                            <td th:text="'RM ' + ${#numbers.formatDecimal(request.amount,1,'COMMA',2,'POINT')}">
+                            </td>
+                            <td>
+                                <span class="tag" th:classappend="${#strings.toLowerCase(request.status)}" th:text="${request.status}">
+                                </span>
+                            </td>
+                            <td>
+                                <a class="text-button" th:href="@{/banking/withdrawals/{id}(id=${request.id})}" th:attr="aria-label='View request ' + ${request.id}">
+                                    View request
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert info-alert">
+                Completed records are sample history. New requests stay pending until cancelled; real processing belongs to a later phase.
+            </div>
+        </section>
+    </body>
+</html>

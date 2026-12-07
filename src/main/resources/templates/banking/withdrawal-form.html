@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Request withdrawal', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 8 · WITHDRAWAL REQUEST
+                    </p>
+                    <h1>
+                        Withdraw to your bank
+                    </h1>
+                    <p>
+                        Select a saved account and enter your request amount.
+                    </p>
+                </div>
+                <a class="text-button" th:href="@{/banking/withdrawals}">
+                    Request history →
+                </a>
+            </div>
+            <ol class="steps" aria-label="Withdrawal steps">
+                <li class="current">
+                    1 · Details
+                </li>
+                <li>
+                    2 · Review
+                </li>
+                <li>
+                    3 · Confirmation
+                </li>
+            </ol>
+            <div class="form-columns">
+                <div class="panel form-panel">
+                    <h2>
+                        Withdrawal details
+                    </h2>
+                    <div th:if="${demo.accounts.isEmpty()}" class="empty-state">
+                        <p>
+                            Save a bank account before requesting a withdrawal.
+                        </p>
+                        <a class="button primary-button" th:href="@{/banking/accounts/new}">
+                            Add bank account
+                        </a>
+                    </div>
+                    <form th:unless="${demo.accounts.isEmpty()}" method="post" th:action="@{/banking/withdrawals/review}">
+                        <label for="accountId">
+                            Destination bank account *
+                        </label>
+                        <select id="accountId" name="accountId" required>
+                            <option value="">
+                                Select an account
+                            </option>
+                            <option th:each="account : ${demo.accounts}" th:value="${account.id}" th:selected="${selectedAccount == account.id || (#strings.isEmpty(selectedAccount) && account.defaultAccount)}" th:text="${account.bank} + ' · ' + ${account.maskedNumber} + (${account.defaultAccount} ? ' · Default' : '')">
+                            </option>
+                        </select>
+                        <label for="amount">
+                            Amount (RM) *
+                        </label>
+                        <input id="amount" name="amount" th:value="${amount}" inputmode="decimal" placeholder="0.00" required maxlength="12" aria-describedby="amount-help">
+                        <small id="amount-help" th:text="'Available sample balance: RM ' + ${#numbers.formatDecimal(demo.available,1,'COMMA',2,'POINT')}">
+                        </small>
+                        <div class="form-actions">
+                            <a class="button secondary-button" th:href="@{/banking/accounts}">
+                                Manage accounts
+                            </a>
+                            <button class="primary-button" type="submit">
+                                Review withdrawal →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <aside>
+                    <div class="balance-strip" aria-label="Sample balance summary">
+                        <div>
+                            <span>
+                                Available sample funds
+                            </span>
+                            <strong class="money-green" th:text="'RM ' + ${#numbers.formatDecimal(demo.available,1,'COMMA',2,'POINT')}">
+                            </strong>
+                        </div>
+                        <div>
+                            <span>
+                                Reserved for pending requests
+                            </span>
+                            <strong class="money-amber" th:text="'RM ' + ${#numbers.formatDecimal(demo.reserved,1,'COMMA',2,'POINT')}">
+                            </strong>
+                        </div>
+                        <div>
+                            <span>
+                                Saved bank accounts
+                            </span>
+                            <strong th:text="${demo.accounts.size()}">
+                            </strong>
+                        </div>
+                    </div>
+                    <div class="alert warning-alert">
+                        <b>
+                            Pending funds are reserved.
+                        </b>
+                        <p>
+                            Cancel a pending request to release its funds. No real money is moved.
+                        </p>
+                    </div>
+                    <a class="text-button" th:href="@{/banking/accounts/new}">
+                        + Save another payout account
+                    </a>
+                </aside>
+            </div>
+        </section>
+    </body>
+</html>

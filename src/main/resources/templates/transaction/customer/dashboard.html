@@ -25,6 +25,8 @@
         <p class="menu-heading">MENU</p>
 
         <nav>
+            <a th:href="@{/banking/accounts}" class="nav-link">Bank accounts</a>
+            <a th:href="@{/banking/withdrawals}" class="nav-link">Withdrawal history</a>
         <a th:href="@{/transactions/customer}" class="nav-link active">
             Dashboard
         </a>
@@ -105,6 +107,7 @@
             <h2>Quick Actions</h2>
 
             <div class="quick-actions">
+                <a th:href="@{/banking/accounts}" class="action-card"><span class="action-icon" aria-hidden="true">▤</span><div><strong>Bank accounts</strong><small>Manage your saved payout destinations</small></div></a>
 
                 <a th:href="@{/transactions/customer/withdrawal}" class="action-card">
                     <span class="action-icon">↓</span>

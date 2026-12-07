@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Bank accounts', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 7 · BANK ACCOUNT MANAGEMENT
+                    </p>
+                    <h1>
+                        Saved payout accounts
+                    </h1>
+                    <p>
+                        Choose where your withdrawal requests will be directed.
+                    </p>
+                </div>
+                <a class="button primary-button" th:href="@{/banking/accounts/new}">
+                    + Add bank account
+                </a>
+            </div>
+            <div class="balance-strip" aria-label="Sample balance summary">
+                <div>
+                    <span>
+                        Available sample funds
+                    </span>
+                    <strong class="money-green" th:text="'RM ' + ${#numbers.formatDecimal(demo.available,1,'COMMA',2,'POINT')}">
+                    </strong>
+                </div>
+                <div>
+                    <span>
+                        Reserved for pending requests
+                    </span>
+                    <strong class="money-amber" th:text="'RM ' + ${#numbers.formatDecimal(demo.reserved,1,'COMMA',2,'POINT')}">
+                    </strong>
+                </div>
+                <div>
+                    <span>
+                        Saved bank accounts
+                    </span>
+                    <strong th:text="${demo.accounts.size()}">
+                    </strong>
+                </div>
+            </div>
+            <div class="panel" th:if="${!demo.accounts.isEmpty()}">
+                <div class="panel-heading">
+                    <h2>
+                        Linked accounts
+                    </h2>
+                    <span class="muted">
+                        MYR · Malaysia
+                    </span>
+                </div>
+                <div class="bank-row" th:each="account : ${demo.accounts}">
+                    <div class="bank-identity">
+                        <span class="bank-icon" aria-hidden="true" th:text="${#strings.substring(account.bank,0,1)}">
+                        </span>
+                        <div>
+                            <h3 th:text="${account.bank}">
+                            </h3>
+                            <small th:text="${#strings.isEmpty(account.nickname) ? 'Personal account' : account.nickname}">
+                            </small>
+                        </div>
+                        <span class="tag default-tag" th:if="${account.defaultAccount}">
+                            Default
+                        </span>
+                    </div>
+                    <span class="account-number" th:text="${account.maskedNumber}">
+                    </span>
+                    <div class="account-holder">
+                        <small>
+                            ACCOUNT HOLDER
+                        </small>
+                        <strong th:text="${account.holder}">
+                        </strong>
+                    </div>
+                    <div class="row-actions">
+                        <a th:href="@{/banking/accounts/{id}(id=${account.id})}" th:attr="aria-label='View details for ' + ${account.bank}">
+                            View details
+                        </a>
+                        <a class="button button-small secondary-button" th:href="@{/banking/accounts/{id}/edit(id=${account.id})}">
+                            Edit
+                        </a>
+                        <a class="danger-link" th:href="@{/banking/accounts/{id}/remove(id=${account.id})}">
+                            Remove
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="empty-state" th:if="${demo.accounts.isEmpty()}">
+                <h2>
+                    No saved accounts yet
+                </h2>
+                <p>
+                    Add a payout destination before requesting a withdrawal.
+                </p>
+                <a class="button primary-button" th:href="@{/banking/accounts/new}">
+                    Add your first account
+                </a>
+            </div>
+            <div class="alert info-alert">
+                <b>
+                    Saved details, not bank verification.
+                </b>
+                Account numbers are masked in lists. Use fictional account details for this demo.
+            </div>
+        </section>
+    </body>
+</html>

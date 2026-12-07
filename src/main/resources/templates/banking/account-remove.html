@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Remove bank account', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 7 · CONFIRM REMOVAL
+                    </p>
+                    <h1 th:text="${locked} ? 'Account is in use' : 'Remove this bank account?'">
+                    </h1>
+                </div>
+            </div>
+            <div class="panel narrow form-panel">
+                <h2 th:text="${account.bank} + ' · ' + ${account.maskedNumber}">
+                </h2>
+                <p th:text="${account.holder}">
+                </p>
+                <div class="alert warning-alert" th:if="${locked}">
+                    Cancel the pending withdrawal before removing this account.
+                </div>
+                <p th:unless="${locked}">
+                    The payout destination will be removed. Existing withdrawal history will remain unchanged.
+                </p>
+                <form method="post" th:action="@{/banking/accounts/{id}/remove(id=${account.id})}">
+                    <div class="form-actions">
+                        <a class="button secondary-button" th:href="@{/banking/accounts/{id}(id=${account.id})}">
+                            Keep account
+                        </a>
+                        <a class="button primary-button" th:if="${locked}" th:href="@{/banking/withdrawals}">
+                            View withdrawal history
+                        </a>
+                        <button th:unless="${locked}" class="button danger-button" type="submit">
+                            Remove account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </body>
+</html>

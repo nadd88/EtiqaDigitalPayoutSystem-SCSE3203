@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{banking/layout :: layout('Account details', ~{::#page})}">
+    <body>
+        <section id="page">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">
+                        MODULE 7 · SAVED ACCOUNT
+                    </p>
+                    <h1 th:text="${account.bank}">
+                    </h1>
+                    <p>
+                        View the details saved in this demo session.
+                    </p>
+                </div>
+                <a th:href="@{/banking/accounts}" class="text-button">
+                    ← All accounts
+                </a>
+            </div>
+            <div class="panel narrow form-panel">
+                <dl class="details-list">
+                    <div>
+                        <dt>
+                            Bank
+                        </dt>
+                        <dd th:text="${account.bank}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account holder
+                        </dt>
+                        <dd th:text="${account.holder}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Account number
+                        </dt>
+                        <dd th:text="${account.maskedNumber}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Nickname
+                        </dt>
+                        <dd th:text="${#strings.isEmpty(account.nickname) ? '—' : account.nickname}">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Default account
+                        </dt>
+                        <dd th:text="${account.defaultAccount} ? 'Yes' : 'No'">
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>
+                            Bank verification
+                        </dt>
+                        <dd>
+                            Not connected · demo only
+                        </dd>
+                    </div>
+                </dl>
+                <div class="alert warning-alert" th:if="${locked}">
+                    This account has a pending withdrawal. Removal and changes to bank details are blocked.
+                </div>
+                <div class="form-actions">
+                    <a class="button secondary-button" th:href="@{/banking/accounts/{id}/edit(id=${account.id})}">
+                        Edit account
+                    </a>
+                    <a class="button primary-button" th:href="@{/banking/withdrawals/new}">
+                        Request withdrawal
+                    </a>
+                </div>
+                <a class="danger-link" th:href="@{/banking/accounts/{id}/remove(id=${account.id})}">
+                    Remove this account
+                </a>
+            </div>
+        </section>
+    </body>
+</html>

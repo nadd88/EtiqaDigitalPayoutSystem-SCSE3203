@@ -17,8 +17,9 @@ public class CustomerController {
         return "transaction/customer/history";
     }
 
+    // Keep existing links working; Member 4 owns the full withdrawal page flow.
     @GetMapping("/transactions/customer/withdrawal")
     public String withdrawalRequest() {
-        return "transaction/customer/withdrawal";
+        return "redirect:/banking/withdrawals/new";
     }
 }

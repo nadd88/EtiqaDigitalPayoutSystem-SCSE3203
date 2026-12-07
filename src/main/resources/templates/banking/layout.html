@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, bodyContent)">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title th:text="${pageTitle} + ' | Etiqa eMoney'">
+            Etiqa eMoney
+        </title>
+        <link rel="stylesheet" th:href="@{/css/customer.css}">
+        <link rel="stylesheet" th:href="@{/css/banking.css}">
+    </head>
+    <body class="member4">
+        <a class="skip-link" href="#main">
+            Skip to content
+        </a>
+        <div class="dashboard-container">
+            <aside class="sidebar">
+                <a class="logo" th:href="@{/}">
+                    eTiQa
+                    <span class="logo-smile">
+                    </span>
+                    <small>
+                        eMoney
+                    </small>
+                </a>
+                <p class="menu-heading">
+                    CUSTOMER PORTAL
+                </p>
+                <nav aria-label="Customer navigation">
+                    <a class="nav-link" th:href="@{/transactions/customer}">
+                        Dashboard
+                    </a>
+                    <a class="nav-link" th:href="@{/transactions/customer/history}">
+                        Transactions
+                    </a>
+                    <a class="nav-link" th:classappend="${section == 'accounts'} ? ' active'" th:attr="aria-current=${section == 'accounts'} ? 'page' : null" th:href="@{/banking/accounts}">
+                        Bank accounts
+                    </a>
+                    <a class="nav-link" th:classappend="${section == 'withdraw'} ? ' active'" th:attr="aria-current=${section == 'withdraw'} ? 'page' : null" th:href="@{/banking/withdrawals/new}">
+                        Request withdrawal
+                    </a>
+                    <a class="nav-link" th:classappend="${section == 'history'} ? ' active'" th:attr="aria-current=${section == 'history'} ? 'page' : null" th:href="@{/banking/withdrawals}">
+                        Withdrawal history
+                    </a>
+                </nav>
+                <div class="sidebar-bottom">
+                    <small>
+                        Member 4 · Phase 1
+                    </small>
+                    <a th:href="@{/}" class="nav-link back-home-button">
+                        Back to home
+                    </a>
+                </div>
+            </aside>
+            <main class="main-content" id="main">
+                <header class="topbar">
+                    <div>
+                        <h2 th:text="${pageTitle}">
+                            Bank accounts
+                        </h2>
+                        <p>
+                            Bank accounts
+                            &amp;
+                            withdrawal requests
+                        </p>
+                    </div>
+                    <div class="profile">
+                        <span class="phase-label">
+                            Progress demo
+                        </span>
+                        <div class="avatar">
+                            A
+                        </div>
+                        <div>
+                            <strong>
+                                Alex Morgan
+                            </strong>
+                            <small>
+                                Sample customer
+                            </small>
+                        </div>
+                    </div>
+                </header>
+                <div class="main-scroll-content">
+                    <div class="demo-banner">
+                        <b>
+                            Sample data only
+                        </b>
+                        <span>
+                            Session-only views · No bank connection or real transfer
+                        </span>
+                    </div>
+                    <div th:if="${notice}" class="alert success-alert" role="status" th:text="${notice}">
+                    </div>
+                    <div th:if="${error}" class="alert error-alert" role="alert" th:text="${error}">
+                    </div>
+                    <div th:replace="${bodyContent}">
+                    </div>
+                    <footer class="module-footer">
+                        <span>
+                            Etiqa eMoney · Member 4
+                        </span>
+                        <form method="post" th:action="@{/banking/demo/reset}">
+                            <button class="text-button" type="submit">
+                                Reset my demo data
+                            </button>
+                        </form>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
