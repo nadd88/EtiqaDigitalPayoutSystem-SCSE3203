@@ -25,19 +25,19 @@
 
     <main class="main-content admin-main">
         <header class="topbar">
-            <div><h2>Payout Management</h2><p>Review and manage independent payout records.</p></div>
+            <div><h2>Payout Management</h2><p>Review and manage customer eMoney payouts.</p></div>
             <div class="profile"><div class="avatar">A</div><div><strong>Etiqa Admin</strong><small>Administrator</small></div></div>
         </header>
         <div class="main-scroll-content">
             <section class="welcome-section">
                 <h1>Payout Overview</h1>
-                <p>All actions are simulated locally. Payout records are separate from transactions.</p>
+                <p>Phase 1 demo · Wallet credit is simulated; balances and transactions are not yet connected.</p>
             </section>
 
             <p id="payoutManagementNotice" class="admin-notice" role="status" hidden></p>
 
             <section class="payout-summary-grid" aria-label="Payout summary">
-                <div class="payout-summary-card"><p>Total Payouts</p><h2 data-payout-summary="total">0</h2><small>Independent payout records</small></div>
+                <div class="payout-summary-card"><p>Total Payouts</p><h2 data-payout-summary="total">0</h2><small>All payout records</small></div>
                 <div class="payout-summary-card payout-total-card"><p>Total Payout Amount</p><h2 data-payout-summary="amount">RM0.00</h2><small>All recorded payouts</small></div>
                 <div class="payout-summary-card"><p>Completed Payouts</p><h2 data-payout-summary="completed">0</h2><small>Successfully completed</small></div>
                 <div class="payout-summary-card"><p>Pending Payouts</p><h2 data-payout-summary="pending">0</h2><small>Awaiting processing</small></div>
@@ -45,13 +45,13 @@
 
             <section class="section">
                 <div class="section-header admin-section-header">
-                    <div><h2>Payout Records</h2><p>Search, filter and manage payout status.</p></div>
+                    <div><h2>Payout Records</h2><p>Search, filter and manage customer payouts.</p></div>
                     <a class="primary-button admin-link-button" th:href="@{/payouts/admin/record}">Record Payout</a>
                 </div>
                 <div class="filter-panel admin-payout-filter-panel">
                     <div class="filter-group"><label for="payoutSearch">Payout ID or Customer ID</label><input id="payoutSearch" type="search" placeholder="e.g. PAY1001 or CUS1001" autocomplete="off"></div>
-                    <div class="filter-group"><label for="payoutTypeFilter">Payout Type</label><select id="payoutTypeFilter"><option value="all">All Types</option><option>Insurance Benefit</option><option>Maturity Benefit</option><option>Cash Benefit</option><option>Other</option></select></div>
-                    <div class="filter-group"><label for="payoutStatusFilter">Status</label><select id="payoutStatusFilter"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="voided">Voided</option></select></div>
+                    <div class="filter-group"><label for="payoutTypeFilter">Payout Type</label><select id="payoutTypeFilter"><option value="all">All Types</option><option>Insurance Claim</option><option>Refund</option><option>Cashback</option><option>Surplus Sharing</option><option>Policy Surrender</option><option>Maturity Benefit</option><option>Other</option></select></div>
+                    <div class="filter-group"><label for="payoutStatusFilter">Status</label><select id="payoutStatusFilter"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option><option value="voided">Voided (legacy)</option></select></div>
                 </div>
                 <div class="table-container">
                     <table class="admin-table payout-table">
@@ -77,10 +77,28 @@
             <div><dt>Payment Reference</dt><dd id="payoutDetailReference"></dd></div>
             <div><dt>Current Status</dt><dd id="payoutDetailStatus"></dd></div>
             <div class="admin-detail-wide"><dt>Remarks</dt><dd id="payoutDetailRemarks"></dd></div>
-            <div id="payoutVoidReasonRow" class="admin-detail-wide" hidden><dt>Void Reason</dt><dd id="payoutDetailVoidReason"></dd></div>
+            <div id="payoutVoidReasonRow" class="admin-detail-wide" hidden><dt>Cancellation / Void Reason</dt><dd id="payoutDetailVoidReason"></dd></div>
         </dl>
         <section class="admin-timeline-section"><h3>Status History</h3><ol id="payoutStatusHistory" class="admin-history-list"></ol></section>
     </div>
+</dialog>
+
+<dialog id="editPayoutDialog" class="admin-dialog">
+    <form id="editPayoutForm" class="admin-dialog-content">
+        <div class="admin-dialog-header"><div><p class="admin-eyebrow">Pending payout</p><h2>Edit Payout</h2></div><button type="button" class="dialog-close" data-close-payout-dialog aria-label="Close edit">&times;</button></div>
+        <p id="editPayoutMessage" class="admin-modal-note"></p>
+        <div class="admin-form-grid">
+            <div class="admin-form-field"><label for="editPayoutCustomer">Customer ID</label><input id="editPayoutCustomer" required maxlength="24" pattern="[A-Za-z0-9\-]{3,24}"></div>
+            <div class="admin-form-field"><label for="editPayoutType">Payout Type</label><select id="editPayoutType" required><option>Insurance Claim</option><option>Refund</option><option>Cashback</option><option>Surplus Sharing</option><option>Policy Surrender</option><option>Maturity Benefit</option><option>Other</option></select></div>
+            <div class="admin-form-field"><label for="editPayoutAmount">Amount (RM)</label><input id="editPayoutAmount" type="number" min="0.01" step="0.01" required></div>
+            <div class="admin-form-field"><label for="editPayoutMethod">Payment Method</label><select id="editPayoutMethod" required><option>eMoney Wallet</option></select></div>
+            <div class="admin-form-field"><label for="editPayoutDate">Payout Date</label><input id="editPayoutDate" type="date" required></div>
+            <div class="admin-form-field"><label for="editPayoutTime">Payout Time</label><input id="editPayoutTime" type="time" required></div>
+            <div class="admin-form-field admin-form-wide"><label for="editPayoutReference">Payment Reference (optional)</label><input id="editPayoutReference" maxlength="80"></div>
+            <div class="admin-form-field admin-form-wide"><label for="editPayoutRemarks">Remarks</label><textarea id="editPayoutRemarks" rows="3" maxlength="300"></textarea></div>
+        </div>
+        <div class="admin-modal-actions"><button type="button" class="secondary-button" data-close-payout-dialog>Discard</button><button type="submit" class="primary-button">Save Changes</button></div>
+    </form>
 </dialog>
 
 <dialog id="payoutStatusDialog" class="admin-dialog admin-small-dialog">
@@ -95,14 +113,15 @@
 
 <dialog id="voidPayoutDialog" class="admin-dialog admin-small-dialog">
     <form id="voidPayoutForm" class="admin-dialog-content">
-        <div class="admin-dialog-header"><div><p class="admin-eyebrow">Audit-safe action</p><h2>Void Payout</h2></div><button type="button" class="dialog-close" data-close-payout-dialog aria-label="Close void confirmation">&times;</button></div>
+        <div class="admin-dialog-header"><div><p class="admin-eyebrow">Audit-safe action</p><h2>Cancel Payout</h2></div><button type="button" class="dialog-close" data-close-payout-dialog aria-label="Close cancellation confirmation">&times;</button></div>
         <p id="voidPayoutMessage" class="admin-modal-note"></p>
-        <p class="admin-warning">Voiding preserves the original payout and status history.</p>
-        <div class="filter-group"><label for="voidPayoutReason">Reason for voiding</label><textarea id="voidPayoutReason" rows="3" minlength="5" maxlength="240" required></textarea></div>
-        <div class="admin-modal-actions"><button type="button" class="secondary-button" data-close-payout-dialog>Keep Payout</button><button type="submit" class="danger-button">Confirm Void</button></div>
+        <p class="admin-warning">Only pending payouts can be cancelled. The original record and history are retained.</p>
+        <div class="filter-group"><label for="voidPayoutReason">Reason for cancellation</label><textarea id="voidPayoutReason" rows="3" minlength="5" maxlength="240" required></textarea></div>
+        <div class="admin-modal-actions"><button type="button" class="secondary-button" data-close-payout-dialog>Keep Payout</button><button type="submit" class="danger-button">Confirm Cancellation</button></div>
     </form>
 </dialog>
 
+<script th:src="@{/js/payout-demo-store.js}" defer></script>
 <script th:src="@{/js/admin-payouts.js}" defer></script>
 </body>
 </html>

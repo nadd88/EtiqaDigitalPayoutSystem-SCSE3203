@@ -104,3 +104,15 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Payout-specific layout: keep actions visible at typical demo resolution. */
+.payout-table { min-width: 850px; width: 100%; }
+.payout-table th, .payout-table td { padding: 12px 9px; white-space: normal; }
+.payout-table .amount { white-space: nowrap; }
+.payout-table td:nth-child(1), .payout-table td:nth-child(2) { white-space: nowrap; }
+.payout-table .admin-actions { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; min-inline-size: 145px; }
+.payout-table .admin-action-button { padding: 7px 6px; white-space: nowrap; font-size: 11px; }
+.payout-table [data-payout-action="cancel"] { color: #A33B32; border-color: #F1C4C1; }
+.payout-table [data-payout-action="cancel"]:hover { background: #FCE8E6; }
+#editPayoutDialog { max-height: 90vh; overflow-y: auto; }
+@media (max-width: 760px) { #editPayoutDialog .admin-form-grid { grid-template-columns: 1fr; } }

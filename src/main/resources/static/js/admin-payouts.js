@@ -1,46 +1,10 @@
 (() => {
-    const storageKey = "etiqa-emoney-payouts";
-    const samplePayouts = [
-        { id: "PAY1001", customerId: "CUS1001", type: "Insurance Benefit", amount: 1500, date: "2026-12-04", time: "10:25", paymentMethod: "Bank Transfer", paymentReference: "BT-20261204-1001", remarks: "Approved insurance benefit payout.", status: "completed", voidReason: "", voidedAt: "", history: [
-            { status: "pending", at: "2026-12-04T10:25:00", remark: "Payout record created." },
-            { status: "processing", at: "2026-12-04T11:10:00", remark: "Bank transfer initiated." },
-            { status: "completed", at: "2026-12-04T12:05:00", remark: "Payout completed successfully." }
-        ] },
-        { id: "PAY1002", customerId: "CUS1002", type: "Maturity Benefit", amount: 2300, date: "2026-12-03", time: "14:10", paymentMethod: "Bank Transfer", paymentReference: "BT-20261203-1002", remarks: "Policy maturity benefit.", status: "processing", voidReason: "", voidedAt: "", history: [
-            { status: "pending", at: "2026-12-03T14:10:00", remark: "Payout record created." },
-            { status: "processing", at: "2026-12-03T15:20:00", remark: "Payout is being processed." }
-        ] },
-        { id: "PAY1003", customerId: "CUS1001", type: "Cash Benefit", amount: 450, date: "2026-12-02", time: "09:45", paymentMethod: "Cheque", paymentReference: "CHQ-2026-1003", remarks: "Cash benefit cheque payout.", status: "pending", voidReason: "", voidedAt: "", history: [
-            { status: "pending", at: "2026-12-02T09:45:00", remark: "Payout awaiting review." }
-        ] },
-        { id: "PAY1004", customerId: "CUS1003", type: "Insurance Benefit", amount: 800, date: "2026-12-01", time: "12:05", paymentMethod: "Bank Transfer", paymentReference: "BT-20261201-1004", remarks: "Documentation did not meet payout requirements.", status: "rejected", voidReason: "", voidedAt: "", history: [
-            { status: "pending", at: "2026-12-01T12:05:00", remark: "Payout record created." },
-            { status: "rejected", at: "2026-12-01T13:15:00", remark: "Rejected: required documents were incomplete." }
-        ] },
-        { id: "PAY1005", customerId: "CUS1004", type: "Maturity Benefit", amount: 3200, date: "2026-11-28", time: "11:35", paymentMethod: "Other", paymentReference: "PY-20261128-1005", remarks: "Maturity benefit paid by approved alternative method.", status: "completed", voidReason: "", voidedAt: "", history: [
-            { status: "pending", at: "2026-11-28T11:35:00", remark: "Payout record created." },
-            { status: "processing", at: "2026-11-28T12:20:00", remark: "Alternative payment method selected." },
-            { status: "completed", at: "2026-11-28T15:00:00", remark: "Payout completed." }
-        ] }
-    ];
-
-    function loadPayouts() {
-        const saved = localStorage.getItem(storageKey);
-        if (saved === null) {
-            const initial = samplePayouts.map(payout => ({ ...payout, history: payout.history.map(entry => ({ ...entry })) }));
-            localStorage.setItem(storageKey, JSON.stringify(initial));
-            return initial;
-        }
-        try {
-            const records = JSON.parse(saved);
-            return Array.isArray(records) ? records : samplePayouts.map(payout => ({ ...payout }));
-        } catch {
-            return samplePayouts.map(payout => ({ ...payout }));
-        }
-    }
-
-    const payouts = loadPayouts();
-    const savePayouts = () => localStorage.setItem(storageKey, JSON.stringify(payouts));
+    let payouts = window.EtiqaPayoutDemo.load();
+    const savePayouts = () => window.EtiqaPayoutDemo.save(payouts);
+    const refreshPayouts = () => { payouts = window.EtiqaPayoutDemo.load(); };
+    const allowedStatusChanges = status => ({pending:["processing","rejected"],processing:["completed"]}[status] || []);
+    const canEdit = payout => payout.status === "pending";
+    const canCancel = canEdit;
     const titleCase = value => value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
 
     function formatDate(value) {
@@ -96,9 +60,9 @@
         status.textContent = titleCase(payout.status);
         document.getElementById("payoutDetailRemarks").textContent = payout.remarks || "—";
         const voidRow = document.getElementById("payoutVoidReasonRow");
-        voidRow.hidden = payout.status !== "voided";
-        document.getElementById("payoutDetailVoidReason").textContent = payout.status === "voided"
-            ? `${payout.voidReason || "No reason recorded"} · ${formatTimestamp(payout.voidedAt)}`
+        voidRow.hidden = !["voided","cancelled"].includes(payout.status);
+        document.getElementById("payoutDetailVoidReason").textContent = ["voided","cancelled"].includes(payout.status)
+            ? `${payout.cancelReason || payout.voidReason || "No reason recorded"} · ${formatTimestamp(payout.cancelledAt || payout.voidedAt)}`
             : "";
 
         const history = document.getElementById("payoutStatusHistory");
@@ -108,7 +72,7 @@
             const name = document.createElement("strong");
             const timestamp = document.createElement("small");
             const remark = document.createElement("span");
-            name.textContent = titleCase(entry.status);
+            name.textContent = entry.action === "edited" ? "Details updated" : titleCase(entry.status);
             timestamp.textContent = formatTimestamp(entry.at);
             remark.textContent = entry.remark;
             item.append(name, timestamp, remark);
@@ -141,9 +105,10 @@
             const actionCell = document.createElement("td");
             const actions = document.createElement("div");
             actions.className = "admin-actions";
-            [["Details", "details"], ["Update Status", "update"], ["Void", "void"]].forEach(([label, action]) => {
-                if (action === "void" && payout.status === "voided") return;
-                if (action === "update" && payout.status === "voided") return;
+            [["View", "details"], ["Edit", "edit"], ["Update Status", "update"], ["Cancel", "cancel"]].forEach(([label, action]) => {
+                if (action === "edit" && !canEdit(payout)) return;
+                if (action === "cancel" && !canCancel(payout)) return;
+                if (action === "update" && !allowedStatusChanges(payout.status).length) return;
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "admin-action-button";
@@ -166,6 +131,14 @@
             const control = document.getElementById(id);
             control.addEventListener(control.tagName === "SELECT" ? "change" : "input", displayAdminPayouts);
         });
+        const typeFilter = document.getElementById("payoutTypeFilter");
+        for (const type of new Set(payouts.map(p => p.type))) {
+            if (![...typeFilter.options].some(o => o.value === type)) typeFilter.add(new Option(type, type));
+        }
+        let editPayoutId = "";
+        const editDialog = document.getElementById("editPayoutDialog");
+        const editForm = document.getElementById("editPayoutForm");
+        const editFields = {customerId:"editPayoutCustomer",type:"editPayoutType",amount:"editPayoutAmount",paymentMethod:"editPayoutMethod",date:"editPayoutDate",time:"editPayoutTime",paymentReference:"editPayoutReference",remarks:"editPayoutRemarks"};
         let statusPayoutId = "";
         let voidPayoutId = "";
         const statusDialog = document.getElementById("payoutStatusDialog");
@@ -180,14 +153,26 @@
         body.addEventListener("click", event => {
             const button = event.target.closest("[data-payout-action]");
             if (!button) return;
+            refreshPayouts();
             const payout = findPayout(button.dataset.payoutId);
             if (!payout) return;
             if (button.dataset.payoutAction === "details") openPayoutDetails(payout);
-            if (button.dataset.payoutAction === "update") {
+            if (button.dataset.payoutAction === "edit" && canEdit(payout)) {
+                editPayoutId = payout.id;
+                document.getElementById("editPayoutMessage").textContent = `Editing ${payout.id}. Only pending records can be changed.`;
+                for (const [key,id] of Object.entries(editFields)) {
+                    const field = document.getElementById(id);
+                    if (key === "paymentMethod") field.replaceChildren(new Option("eMoney Wallet", "eMoney Wallet"));
+                    if (field.tagName === "SELECT" && ![...field.options].some(o => o.value === payout[key])) field.add(new Option(payout[key],payout[key]));
+                    field.value = payout[key] ?? "";
+                }
+                editDialog.showModal();
+            }
+            if (button.dataset.payoutAction === "update" && allowedStatusChanges(payout.status).length) {
                 statusPayoutId = payout.id;
                 document.getElementById("payoutStatusMessage").textContent = `${payout.id} is currently ${titleCase(payout.status)}.`;
                 nextStatus.replaceChildren();
-                ["", "pending", "processing", "completed", "rejected"].forEach(status => {
+                ["", ...allowedStatusChanges(payout.status)].forEach(status => {
                     if (status === payout.status) return;
                     const option = document.createElement("option");
                     option.value = status;
@@ -195,18 +180,48 @@
                     nextStatus.append(option);
                 });
                 statusReason.value = "";
+                statusReason.setCustomValidity("");
+                statusReason.required = false;
                 reasonGroup.hidden = true;
                 statusDialog.showModal();
             }
-            if (button.dataset.payoutAction === "void") {
+            if (button.dataset.payoutAction === "cancel" && canCancel(payout)) {
                 voidPayoutId = payout.id;
                 voidReason.value = "";
-                document.getElementById("voidPayoutMessage").textContent = `Confirm that ${payout.id} should be marked Voided.`;
+                voidReason.setCustomValidity("");
+                document.getElementById("voidPayoutMessage").textContent = `Confirm cancellation of ${payout.id}. No funds will be credited.`;
                 voidDialog.showModal();
             }
         });
 
+        function notify(message) {
+            displayAdminPayouts(); updateSummary();
+            const notice = document.getElementById("payoutManagementNotice");
+            notice.textContent = message; notice.hidden = false;
+        }
+        editForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const customer = document.getElementById(editFields.customerId);
+            customer.value = customer.value.trim().toUpperCase();
+            if (!editForm.reportValidity()) return;
+            refreshPayouts();
+            const payout = findPayout(editPayoutId);
+            if (!payout || !canEdit(payout)) { editDialog.close(); notify("This record is no longer editable."); return; }
+            const updates = Object.fromEntries(Object.entries(editFields).map(([key,id]) => [key,document.getElementById(id).value.trim()]));
+            updates.amount = Number(updates.amount);
+            if (!Number.isFinite(updates.amount) || updates.amount <= 0) return;
+            const changes = Object.keys(updates).filter(key => updates[key] !== payout[key]);
+            if (changes.length) {
+                Object.assign(payout,updates);
+                payout.history.push({status:payout.status,action:"edited",at:new Date().toISOString(),remark:"Payout details updated: "+changes.join(", ")+".",changedFields:changes});
+                savePayouts();
+            }
+            editDialog.close(); notify(`${payout.id} details ${changes.length ? "updated" : "unchanged"}.`);
+        });
+        statusReason.addEventListener("input", () => statusReason.setCustomValidity(""));
+        voidReason.addEventListener("input", () => voidReason.setCustomValidity(""));
         nextStatus.addEventListener("change", () => {
+            statusReason.setCustomValidity("");
             reasonGroup.hidden = nextStatus.value !== "rejected";
             statusReason.required = nextStatus.value === "rejected";
         });
@@ -214,8 +229,9 @@
         statusForm.onsubmit = event => {
             event.preventDefault();
             if (!statusForm.reportValidity()) return;
+            refreshPayouts();
             const payout = findPayout(statusPayoutId);
-            if (!payout) { statusDialog.close(); return; }
+            if (!payout || !allowedStatusChanges(payout.status).includes(nextStatus.value)) { statusDialog.close(); notify("This status change is no longer available."); return; }
             if (nextStatus.value === "rejected" && statusReason.value.trim().length < 5) {
                 statusReason.setCustomValidity("Enter a rejection reason with at least five characters.");
                 statusReason.reportValidity();
@@ -227,7 +243,7 @@
             payout.status = nextStatus.value;
             payout.history.push({ status: nextStatus.value, at: timestamp, remark: nextStatus.value === "rejected"
                 ? `Rejected: ${statusReason.value.trim()}`
-                : `Status changed to ${titleCase(nextStatus.value)} by admin.` });
+                : nextStatus.value === "completed" ? (payout.paymentMethod === "eMoney Wallet" ? "Simulated wallet credit completed. No real balance was changed." : "Legacy payout marked completed in demo. No real funds moved.") : "Payout is being processed." });
             savePayouts();
             statusDialog.close();
             displayAdminPayouts();
@@ -239,21 +255,22 @@
         voidForm.addEventListener("submit", event => {
             event.preventDefault();
             const reason = voidReason.value.trim();
-            voidReason.setCustomValidity(reason.length < 5 ? "Enter a void reason with at least five characters." : "");
+            voidReason.setCustomValidity(reason.length < 5 ? "Enter a cancellation reason with at least five characters." : "");
             if (!voidForm.reportValidity()) return;
-            if (!window.confirm(`Permanently void ${voidPayoutId}? The original record will be retained.`)) return;
+            refreshPayouts();
             const payout = findPayout(voidPayoutId);
-            if (!payout) { voidDialog.close(); return; }
+            if (!payout || !canCancel(payout)) { voidDialog.close(); notify("Only pending payouts can be cancelled."); return; }
+            if (!window.confirm(`Cancel ${voidPayoutId}? The original record will be retained.`)) return;
             const timestamp = new Date().toISOString();
-            payout.status = "voided";
-            payout.voidReason = reason;
-            payout.voidedAt = timestamp;
-            payout.history.push({ status: "voided", at: timestamp, remark: `Voided: ${reason}` });
+            payout.status = "cancelled";
+            payout.cancelReason = reason;
+            payout.cancelledAt = timestamp;
+            payout.history.push({ status: "cancelled", at: timestamp, remark: `Cancelled: ${reason}` });
             savePayouts();
             voidDialog.close();
             displayAdminPayouts();
             updateSummary();
-            document.getElementById("payoutManagementNotice").textContent = `${payout.id} was voided. The original payout record was retained.`;
+            document.getElementById("payoutManagementNotice").textContent = `${payout.id} was cancelled. The original payout record was retained.`;
             document.getElementById("payoutManagementNotice").hidden = false;
         });
 
@@ -296,6 +313,7 @@
             customer.value = customer.value.trim().toUpperCase();
             amount.dispatchEvent(new Event("input"));
             if (!form.reportValidity()) return;
+            refreshPayouts();
             const payoutId = generatePayoutId();
             document.getElementById("reviewPayoutId").textContent = payoutId;
             document.getElementById("reviewPayoutCustomer").textContent = customer.value;
@@ -310,10 +328,12 @@
         });
 
         document.getElementById("confirmRecordPayout").addEventListener("click", () => {
+            if (!form.reportValidity()) return;
             if (!window.confirm("Confirm recording this payout?")) return;
+            refreshPayouts();
             const timestamp = new Date().toISOString();
             const payout = {
-                id: reviewDialog.dataset.payoutId,
+                id: generatePayoutId(),
                 customerId: customer.value,
                 type: type.value,
                 amount: Number(amount.value),
@@ -325,7 +345,7 @@
                 status: "pending",
                 voidReason: "",
                 voidedAt: "",
-                history: [{ status: "pending", at: timestamp, remark: "Payout recorded by admin in the frontend prototype." }]
+                history: [{ status: "pending", at: timestamp, remark: "Payout registered. Awaiting processing." }]
             };
             payouts.push(payout);
             savePayouts();
