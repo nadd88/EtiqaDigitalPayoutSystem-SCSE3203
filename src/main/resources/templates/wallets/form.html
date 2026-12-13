@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{wallets/layout :: layout('Save wallet', ~{::#page})}">
+<body><section id="page">
+    <div class="page-heading"><div><p class="eyebrow">MODULE 1 · WALLET MANAGEMENT</p><h1 th:text="${editing} ? 'Update wallet' : 'Create wallet'">Create wallet</h1><p>Enter customer details for this session's sample wallet.</p></div><a class="text-button" th:href="@{/wallets}">← Back to wallets</a></div>
+    <div class="panel narrow form-panel"><form method="post" th:action="@{/wallets/save}" th:object="${walletForm}"><input th:if="${editing}" type="hidden" name="id" th:value="${wallet.id}">
+        <label for="customerName">Customer name *</label><input id="customerName" th:field="*{customerName}" required maxlength="80" autocomplete="name">
+        <label for="email">Email address *</label><input id="email" type="email" th:field="*{email}" required maxlength="120" autocomplete="email"><small>Use <code>alex.morgan@example.test</code> to show this wallet under the included Customer demo login.</small>
+        <label for="currency">Wallet currency *</label><select id="currency" th:field="*{currency}" required><option value="MYR">MYR · Malaysian Ringgit</option><option value="USD">USD · US Dollar</option><option value="SGD">SGD · Singapore Dollar</option></select>
+        <div class="alert info-alert" th:if="${editing}">Balance and status are shown from the demo record and cannot be changed in this form.</div>
+        <div class="alert info-alert" th:unless="${editing}">New demo wallets start with a balance of 0.00.</div>
+        <div class="form-actions"><a class="button secondary-button" th:href="@{/wallets}">Cancel</a><button class="primary-button" type="submit" th:text="${editing} ? 'Save changes' : 'Create wallet'">Create wallet</button></div>
+    </form></div>
+</section></body></html>

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{wallets/layout :: layout('Deactivate wallet', ~{::#page})}">
+<body><section id="page">
+    <div class="page-heading"><div><p class="eyebrow">MODULE 1 · WALLET STATUS</p><h1>Deactivate wallet?</h1><p>Review the wallet before changing its status.</p></div><a class="text-button" th:href="@{/wallets/{id}(id=${wallet.id})}">← Cancel</a></div>
+    <div class="panel narrow form-panel"><dl class="details-list"><div><dt>Wallet ID</dt><dd th:text="${wallet.id}">WLT</dd></div><div><dt>Customer</dt><dd th:text="${wallet.customerName}">Customer</dd></div><div><dt>Balance</dt><dd th:text="${wallet.currency} + ' ' + ${#numbers.formatDecimal(wallet.balance,1,'COMMA',2,'POINT')}">MYR 0.00</dd></div><div><dt>Current status</dt><dd th:text="${wallet.status}">Active</dd></div></dl>
+        <p class="muted">This changes the demo wallet status to Inactive. No funds are moved.</p><form method="post" th:action="@{/wallets/{id}/deactivate(id=${wallet.id})}" class="form-actions"><a class="button secondary-button" th:href="@{/wallets/{id}(id=${wallet.id})}">Keep wallet active</a><button class="button danger-button" type="submit">Deactivate wallet</button></form>
+    </div>
+</section></body></html>

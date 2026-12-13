@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, bodyContent)">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | Etiqa eMoney'">Wallets | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}"><link rel="stylesheet" th:href="@{/css/banking.css}"><link rel="stylesheet" th:href="@{/css/wallets.css}">
+</head>
+<body class="member4">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="dashboard-container">
+    <aside th:replace="~{fragments/sidebar :: customer('wallets')}"></aside>
+    <main class="main-content" id="main">
+        <header class="topbar"><div><h2 th:text="${pageTitle}">Wallet Management</h2><p>Wallet management &amp; balance viewing</p></div>
+            <div class="profile"><span class="phase-label">Role-based demo</span><div class="avatar" th:text="${staff} ? 'S' : 'C'">S</div><div><strong th:text="${staff} ? 'Wallet Staff' : 'Customer'">User</strong><small th:text="${username}">user</small></div>
+                <form th:if="${signedIn}" method="post" th:action="@{/wallets/logout}"><button class="logout-button" type="submit">Sign out</button></form>
+            </div>
+        </header>
+        <div class="main-scroll-content">
+            <div class="demo-banner"><b>Demo data only</b><span>Shared in-memory sample wallets · No real money or external account connection</span></div>
+            <div th:if="${notice}" class="alert success-alert" role="status" th:text="${notice}"></div>
+            <div th:if="${error}" class="alert error-alert" role="alert" th:text="${error}"></div>
+            <nav class="wallet-breadcrumb" aria-label="Breadcrumb"><a th:href="@{/}">Home</a><span aria-hidden="true">›</span><a th:if="${staff}" th:href="@{/wallets}">Module 1</a><a th:unless="${staff}" th:href="@{/wallets/balance}">Module 2</a><span aria-hidden="true">›</span><span th:text="${pageTitle}">Wallets</span></nav>
+            <div th:replace="${bodyContent}"></div>
+            <footer class="module-footer"><span>Etiqa eMoney · Member 1</span><span>Demo users are in-memory accounts for classroom presentation.</span></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

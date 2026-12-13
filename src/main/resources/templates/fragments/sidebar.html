@@ -10,6 +10,9 @@
     <p class="menu-heading">MENU</p>
     <nav aria-label="Customer navigation">
         <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null" th:href="@{/transactions/customer}">Dashboard</a>
+        <a class="nav-link" th:if="${staff}" th:classappend="${activePage == 'wallets'} ? 'active'" th:attr="aria-current=${activePage == 'wallets'} ? 'page' : null" th:href="@{/wallets}">Module 1 · Wallet Management</a>
+        <a class="nav-link" th:if="${staff}" th:classappend="${activePage == 'wallet-balance'} ? 'active'" th:attr="aria-current=${activePage == 'wallet-balance'} ? 'page' : null" th:href="@{/wallets/balance}">Module 2 · Balance Overview</a>
+        <a class="nav-link" th:unless="${staff}" th:classappend="${activePage == 'wallet-balance'} ? 'active'" th:attr="aria-current=${activePage == 'wallet-balance'} ? 'page' : null" th:href="@{/wallets/balance}">Module 2 · My Balance</a>
         <a class="nav-link" th:classappend="${activePage == 'accounts'} ? 'active'" th:attr="aria-current=${activePage == 'accounts'} ? 'page' : null" th:href="@{/banking/accounts}">Bank accounts</a>
         <a class="nav-link" th:classappend="${activePage == 'banking-history'} ? 'active'" th:attr="aria-current=${activePage == 'banking-history'} ? 'page' : null" th:href="@{/banking/withdrawals}">Withdrawal history</a>
         <a class="nav-link" th:classappend="${activePage == 'transactions'} ? 'active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null" th:href="@{/transactions/customer/history}">Transactions</a>
