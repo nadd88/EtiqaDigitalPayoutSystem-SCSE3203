@@ -9,9 +9,9 @@
     </a>
     <p class="menu-heading">MENU</p>
     <nav aria-label="Customer navigation">
+        <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null" th:href="@{/transactions/customer}">Dashboard</a>
         <a class="nav-link" th:classappend="${activePage == 'accounts'} ? 'active'" th:attr="aria-current=${activePage == 'accounts'} ? 'page' : null" th:href="@{/banking/accounts}">Bank accounts</a>
         <a class="nav-link" th:classappend="${activePage == 'banking-history'} ? 'active'" th:attr="aria-current=${activePage == 'banking-history'} ? 'page' : null" th:href="@{/banking/withdrawals}">Withdrawal history</a>
-        <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null" th:href="@{/transactions/customer}">Dashboard</a>
         <a class="nav-link" th:classappend="${activePage == 'transactions'} ? 'active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null" th:href="@{/transactions/customer/history}">Transactions</a>
         <a class="nav-link" th:classappend="${activePage == 'payouts'} ? 'active'" th:attr="aria-current=${activePage == 'payouts'} ? 'page' : null" th:href="@{/payouts/customer}">Payouts</a>
         <a class="nav-link" th:classappend="${activePage == 'withdrawal-request'} ? 'active'" th:attr="aria-current=${activePage == 'withdrawal-request'} ? 'page' : null" th:href="@{/transactions/customer/withdrawal}">Request Withdrawal</a>
