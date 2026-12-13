@@ -18,7 +18,7 @@
         <a href="#overview">Overview</a>
         <a href="#features">Features</a>
     </nav>
-    <a class="header-link" th:href="@{/transactions/customer}">Customer Portal <span aria-hidden="true">↗</span></a>
+    <a class="header-link" th:href="@{/login/customer}">Customer Portal <span aria-hidden="true">↗</span></a>
 </header>
 
 <main>
@@ -41,7 +41,7 @@
                         </div>
                         <h2>Customer Portal</h2>
                         <p>Access your wallet, view transactions and manage withdrawal requests.</p>
-                        <a class="portal-button customer-button" th:href="@{/transactions/customer}">
+                        <a class="portal-button customer-button" th:href="@{/login/customer}">
                             Enter Customer Portal <span aria-hidden="true">→</span>
                         </a>
                     </article>
@@ -57,7 +57,7 @@
                         </div>
                         <h2>Admin Portal</h2>
                         <p>Manage transactions, record financial activities and monitor transaction history.</p>
-                        <a class="portal-button admin-button" th:href="@{/transactions/admin}">
+                        <a class="portal-button admin-button" th:href="@{/login/admin}">
                             Enter Admin Portal <span aria-hidden="true">→</span>
                         </a>
                     </article>
@@ -147,8 +147,8 @@
         </a>
         <p>A centralized platform for digital payouts, withdrawals and reinvestments.</p>
         <nav class="footer-navigation" aria-label="Portal links">
-            <a th:href="@{/transactions/customer}">Customer Portal</a>
-            <a th:href="@{/transactions/admin}">Admin Portal</a>
+            <a th:href="@{/login/customer}">Customer Portal</a>
+            <a th:href="@{/login/admin}">Admin Portal</a>
         </nav>
     </div>
     <div class="footer-bottom">

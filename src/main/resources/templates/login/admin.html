@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administrator sign in for the Etiqa eMoney management portal.">
+    <title>Administrator Login | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body class="login-page login-page--admin">
+<main class="admin-login-layout">
+    <aside class="admin-panel">
+        <a class="brand login-brand admin-brand" th:href="@{/}" aria-label="Etiqa eMoney home">
+            <span class="brand-name">eTiQa</span>
+            <span class="brand-smile" aria-hidden="true"></span>
+            <span class="brand-product">eMoney</span>
+        </a>
+
+        <div class="admin-panel-content">
+            <span class="admin-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <p class="admin-panel-label">SECURE ADMINISTRATION</p>
+            <h2>Manage with<br>confidence.</h2>
+            <p>Access the tools for reviewing transactions, managing payouts, and maintaining clear operational records.</p>
+        </div>
+
+        <div class="admin-panel-meta">
+            <span class="security-indicator" aria-hidden="true"></span>
+            <span>Restricted administrative access</span>
+        </div>
+    </aside>
+
+    <section class="admin-login-content" aria-labelledby="loginHeading">
+        <div class="admin-login-card">
+            <a class="brand login-brand admin-mobile-brand" th:href="@{/}" aria-label="Etiqa eMoney home">
+                <span class="brand-name">eTiQa</span>
+                <span class="brand-smile" aria-hidden="true"></span>
+                <span class="brand-product">eMoney</span>
+            </a>
+
+            <p class="login-eyebrow">ADMINISTRATOR ACCESS</p>
+            <h1 id="loginHeading">Administrator Portal</h1>
+            <p class="admin-subtitle">Sign in to access the administration dashboard.</p>
+
+            <form class="login-form admin-form" data-demo-login th:attr="data-success-url=@{/transactions/admin}">
+                <div class="form-field">
+                    <label for="adminIdentity">Admin ID or email</label>
+                    <input id="adminIdentity" type="text" placeholder="Enter your admin ID or email" autocomplete="username" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="adminPassword">Password</label>
+                    <div class="password-field">
+                        <input id="adminPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" data-toggle-password aria-controls="adminPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </div>
+
+                <div class="form-options admin-form-options">
+                    <label class="remember-option" for="adminRemember">
+                        <input id="adminRemember" type="checkbox">
+                        <span>Remember me</span>
+                    </label>
+                    <a class="text-link" href="#" data-demo-link data-demo-message="Administrator password recovery is not available in this demo.">Forgot password?</a>
+                </div>
+
+                <button class="submit-button admin-submit" type="submit">Admin Sign In</button>
+                <p class="login-feedback" data-login-feedback role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="security-notice">
+                <span class="security-notice-icon" aria-hidden="true">!</span>
+                Access is restricted to authorized administrators. This demo page does not verify credentials.
+            </p>
+            <p class="admin-return"><a th:href="@{/login/customer}"><span aria-hidden="true">←</span> Return to Customer Login</a></p>
+        </div>
+        <p class="admin-copyright">Etiqa eMoney · Administration Portal</p>
+    </section>
+</main>
+</body>
+</html>

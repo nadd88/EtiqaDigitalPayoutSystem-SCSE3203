@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to your Etiqa eMoney customer account.">
+    <title>Customer Login | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body class="login-page login-page--customer">
+<main class="login-layout customer-layout">
+    <section class="login-card customer-card" aria-labelledby="loginHeading">
+        <a class="brand login-brand" th:href="@{/}" aria-label="Etiqa eMoney home">
+            <span class="brand-name">eTiQa</span>
+            <span class="brand-smile" aria-hidden="true"></span>
+            <span class="brand-product">eMoney</span>
+        </a>
+
+        <div class="login-intro">
+            <p class="login-eyebrow">CUSTOMER ACCOUNT</p>
+            <h1 id="loginHeading">Welcome Back</h1>
+            <p>Sign in to access your digital payout account and manage your money with ease.</p>
+        </div>
+
+        <form class="login-form" data-demo-login th:attr="data-success-url=@{/transactions/customer}">
+            <div class="form-field">
+                <label for="customerEmail">Email address</label>
+                <input id="customerEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-field">
+                <label for="customerPassword">Password</label>
+                <div class="password-field">
+                    <input id="customerPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" data-toggle-password aria-controls="customerPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-option" for="customerRemember">
+                    <input id="customerRemember" type="checkbox">
+                    <span>Remember me</span>
+                </label>
+                <a class="text-link" href="#" data-demo-link data-demo-message="Password recovery is not available in this demo.">Forgot password?</a>
+            </div>
+
+            <button class="submit-button customer-submit" type="submit">Log In</button>
+            <p class="login-feedback" data-login-feedback role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="register-prompt">Don't have an account? <a class="text-link" href="#" data-demo-link data-demo-message="Registration is not available in this demo.">Register here</a></p>
+        <p class="portal-switch">Administrator? <a th:href="@{/login/admin}">Sign in to the Admin Portal <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <aside class="login-visual customer-visual" aria-label="Etiqa eMoney customer benefits">
+        <div class="visual-decoration visual-decoration--one"></div>
+        <div class="visual-decoration visual-decoration--two"></div>
+        <div class="customer-visual-content">
+            <span class="visual-kicker">YOUR MONEY, MADE SIMPLE</span>
+            <h2>More clarity.<br>More control.</h2>
+            <p>Keep your payouts and wallet activity together in one friendly, easy-to-use place.</p>
+            <div class="visual-card">
+                <span class="visual-card-icon" aria-hidden="true">✓</span>
+                <span><strong>Everything in one view</strong><small>Check transactions and payout updates</small></span>
+            </div>
+            <div class="visual-card visual-card--secondary">
+                <span class="visual-card-icon" aria-hidden="true">↗</span>
+                <span><strong>Stay on top of your money</strong><small>Your digital account, wherever you are</small></span>
+            </div>
+        </div>
+        <span class="visual-footer">Etiqa eMoney · Digital payout &amp; wallet management</span>
+    </aside>
+</main>
+</body>
+</html>
