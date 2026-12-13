@@ -3,7 +3,7 @@
     const sampleTransactions = [
         {
             id: "TXN1001",
-            customerId: "CUST001",
+            customerId: "CUST2048",
             type: "payout",
             amount: 500,
             date: "2026-12-04",
@@ -56,9 +56,9 @@
         },
         {
             id: "TXN1004",
-            customerId: "CUST003",
+            customerId: "CUST2048",
             type: "payout",
-            amount: 300,
+            amount: 800,
             date: "2026-12-01",
             time: "12:05",
             status: "completed",
@@ -301,6 +301,9 @@
             const actions = document.createElement("div");
             actions.className = "admin-actions";
             actions.append(createActionButton("Details", "details", transaction.id));
+            if (transaction.status === "completed") {
+                actions.append(createActionButton("View Receipt", "receipt", transaction.id));
+            }
             if (allowedStatusChanges(transaction.status).length > 0) {
                 actions.append(createActionButton("Update Status", "update", transaction.id));
             }
@@ -458,6 +461,8 @@
 
             if (button.dataset.action === "details") {
                 openDetails(transaction);
+            } else if (button.dataset.action === "receipt" && transaction.status === "completed") {
+                window.EtiqaTransactionReceipts.openForTransaction(transaction, button);
             } else if (button.dataset.action === "update") {
                 statusTargetId = transaction.id;
                 document.getElementById("statusUpdateTransactionId").textContent =
@@ -668,7 +673,7 @@
     document.querySelectorAll("[data-close-dialog]").forEach(button => {
         button.addEventListener("click", () => button.closest("dialog").close());
     });
-    document.querySelectorAll("dialog").forEach(dialog => {
+    document.querySelectorAll("dialog:not(.receipt-dialog)").forEach(dialog => {
         dialog.addEventListener("click", event => {
             if (event.target === dialog) {
                 dialog.close();

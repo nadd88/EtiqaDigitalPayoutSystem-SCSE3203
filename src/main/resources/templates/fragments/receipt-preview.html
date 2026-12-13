@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<dialog id="receiptPreviewDialog" class="receipt-dialog" aria-labelledby="receiptHeading" th:fragment="receiptPreview">
+    <div class="receipt-dialog-shell">
+        <div class="receipt-dialog-toolbar">
+            <p>Receipt preview</p>
+            <button type="button" class="dialog-close" data-close-receipt aria-label="Close receipt preview">&times;</button>
+        </div>
+        <div class="receipt-preview-scroll">
+            <article id="receiptPaper" class="receipt-paper">
+                <header class="receipt-paper-header">
+                    <div class="receipt-brand">
+                        <strong>eTiQa</strong>
+                        <span class="receipt-logo-smile" aria-hidden="true"></span>
+                        <small>eMoney</small>
+                    </div>
+                    <p class="receipt-company">Etiqa eMoney</p>
+                    <div class="receipt-title-block">
+                        <h2 id="receiptHeading">PAYMENT RECEIPT</h2>
+                        <span class="receipt-status">COMPLETED</span>
+                    </div>
+                </header>
+                <section class="receipt-information" aria-labelledby="receiptInformationHeading">
+                    <h3 id="receiptInformationHeading">Transaction Information</h3>
+                    <dl class="receipt-info-grid">
+                        <div><dt>Receipt ID</dt><dd id="receiptId"></dd></div>
+                        <div><dt>Transaction ID</dt><dd id="receiptTransactionId"></dd></div>
+                        <div><dt>Customer Full Name</dt><dd id="receiptCustomerName"></dd></div>
+                        <div><dt>Customer ID</dt><dd id="receiptCustomerId"></dd></div>
+                        <div><dt>Transaction Type</dt><dd id="receiptTransactionType"></dd></div>
+                        <div><dt>Payout Amount</dt><dd id="receiptAmount" class="receipt-amount"></dd></div>
+                        <div><dt>Payment Method</dt><dd id="receiptPaymentMethod"></dd></div>
+                        <div><dt>Transaction Date</dt><dd id="receiptTransactionDate"></dd></div>
+                        <div><dt>Completion Date</dt><dd id="receiptCompletionDate"></dd></div>
+                        <div><dt>Transaction Status</dt><dd id="receiptTransactionStatus" class="receipt-status-text"></dd></div>
+                    </dl>
+                </section>
+                <footer class="receipt-paper-footer">
+                    <p>Thank you for choosing Etiqa eMoney.</p>
+                    <small>This is a computer-generated receipt and does not require a physical signature.</small>
+                </footer>
+            </article>
+        </div>
+        <div class="receipt-dialog-actions">
+            <p id="receiptFeedback" class="receipt-feedback" role="status" aria-live="polite"></p>
+            <div>
+                <button type="button" class="receipt-secondary-button" data-close-receipt>Close</button>
+                <button type="button" class="receipt-download-button" data-download-receipt>Download PDF</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+</body>
+</html>

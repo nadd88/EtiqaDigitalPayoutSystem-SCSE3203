@@ -99,6 +99,30 @@ class BankingPageFlowTests {
         }
     }
 
+    @Test void receiptPreviewIsSharedAndOnlyCompletedCustomerRowsHaveReceiptActions() throws Exception {
+        String customerPage = page("/transactions/customer/history", "receiptPreviewDialog");
+        var rows = Pattern.compile("<tr data-id=\"([^\"]+)\"[^>]*>(.*?)</tr>", Pattern.DOTALL).matcher(customerPage);
+        int completedRows = 0;
+        while (rows.find()) {
+            String row = rows.group(2);
+            var status = Pattern.compile("data-status=\"([^\"]+)\"").matcher(rows.group(0));
+            assertTrue(status.find(), rows.group(0));
+            boolean hasReceiptAction = row.contains("data-preview-receipt");
+            assertEquals("completed".equals(status.group(1)), hasReceiptAction, rows.group(1));
+            if (hasReceiptAction) {
+                completedRows++;
+            }
+        }
+        assertEquals(3, completedRows);
+        assertTrue(customerPage.contains("id=\"receiptTransactionType\""));
+        assertTrue(customerPage.contains("Download PDF"));
+        assertTrue(customerPage.contains("/js/transaction-receipts.js"));
+
+        String adminPage = page("/transactions/admin/manage", "receiptPreviewDialog");
+        assertTrue(adminPage.contains("/js/transaction-receipts.js"));
+        assertTrue(adminPage.contains("/js/admin-transactions.js"));
+    }
+
     private void assertSidebar(String path, String expectedPortal, String unexpectedPortal, String activeHref) throws Exception {
         String body = page(path, expectedPortal);
         assertFalse(body.contains(unexpectedPortal), body);

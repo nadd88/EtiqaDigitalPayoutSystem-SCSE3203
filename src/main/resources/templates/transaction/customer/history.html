@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transactions | Etiqa eMoney</title>
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/receipt.css}">
 </head>
 <body>
 <div class="dashboard-container">
@@ -95,13 +96,13 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr data-id="TXN1001" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="04 Dec 2026" data-time="10:25 AM">
+                    <tr data-id="TXN1001" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="04 Dec 2026" data-time="10:25 AM" data-completed-at="2026-12-04T10:28:00">
                         <td>#TXN1001</td>
                         <td>Payout</td>
                         <td>04 Dec 2026</td>
                         <td class="amount">+ RM 500.00</td>
                         <td><span class="status completed">Completed</span></td>
-                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><button type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
                     </tr>
                     <tr data-id="TXN1002" data-type="withdrawal" data-status="pending" data-customer-id="CUST2048" data-date="03 Dec 2026" data-time="02:10 PM">
                         <td>#TXN1002</td>
@@ -119,13 +120,13 @@
                         <td><span class="status processing">Processing</span></td>
                         <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
                     </tr>
-                    <tr data-id="TXN1004" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="01 Dec 2026" data-time="12:05 PM">
+                    <tr data-id="TXN1004" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="01 Dec 2026" data-time="12:05 PM" data-completed-at="2026-12-01T12:12:00">
                         <td>#TXN1004</td>
                         <td>Payout</td>
                         <td>01 Dec 2026</td>
                         <td class="amount">+ RM 800.00</td>
                         <td><span class="status completed">Completed</span></td>
-                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><button type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
                     </tr>
                     <tr data-id="TXN1005" data-type="withdrawal" data-status="cancelled" data-customer-id="CUST2048" data-date="29 Nov 2026" data-time="04:20 PM">
                         <td>#TXN1005</td>
@@ -143,13 +144,13 @@
                         <td><span class="status voided">Voided</span></td>
                         <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
                     </tr>
-                    <tr data-id="TXN1007" data-type="withdrawal" data-status="completed" data-customer-id="CUST2048" data-date="25 Nov 2026" data-time="03:05 PM">
+                    <tr data-id="TXN1007" data-type="withdrawal" data-status="completed" data-customer-id="CUST2048" data-date="25 Nov 2026" data-time="03:05 PM" data-completed-at="2026-11-25T15:10:00">
                         <td>#TXN1007</td>
                         <td>Withdrawal</td>
                         <td>25 Nov 2026</td>
                         <td class="amount negative">- RM 75.00</td>
                         <td><span class="status completed">Completed</span></td>
-                        <td><button type="button" class="view-link" data-view-transaction>View Details</button></td>
+                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><button type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
                     </tr>
                     <tr data-id="TXN1008" data-type="reinvestment" data-status="pending" data-customer-id="CUST2048" data-date="24 Nov 2026" data-time="09:00 AM">
                         <td>#TXN1008</td>
@@ -192,6 +193,9 @@
     </div>
 </dialog>
 
+<div th:replace="~{fragments/receipt-preview :: receiptPreview}"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
+<script th:src="@{/js/transaction-receipts.js}" defer></script>
 <script th:src="@{/js/customer-history.js}" defer></script>
 </body>
 </html>
