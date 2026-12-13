@@ -72,4 +72,44 @@ class BankingPageFlowTests {
         assertEquals(404,get("/banking/withdrawals/not-found").statusCode());
         browser(); page("/banking/accounts","Maybank");
     }
+
+    @Test void sidebarFragmentsStayPortalSpecificAndHighlightCurrentPage() throws Exception {
+        Map<String,String> customerPages = Map.of(
+            "/transactions/customer", "/transactions/customer",
+            "/transactions/customer/history", "/transactions/customer/history",
+            "/payouts/customer", "/payouts/customer",
+            "/banking/accounts", "/banking/accounts",
+            "/banking/withdrawals/new", "/transactions/customer/withdrawal",
+            "/banking/withdrawals", "/banking/withdrawals"
+        );
+        for (var entry : customerPages.entrySet()) {
+            assertSidebar(entry.getKey(), "Customer navigation", "Administrator navigation", entry.getValue());
+        }
+
+        Map<String,String> adminPages = Map.of(
+            "/transactions/admin", "/transactions/admin",
+            "/transactions/admin/manage", "/transactions/admin/manage",
+            "/transactions/admin/record", "/transactions/admin/record",
+            "/transactions/admin/audit", "/transactions/admin/audit",
+            "/payouts/admin", "/payouts/admin",
+            "/payouts/admin/record", "/payouts/admin"
+        );
+        for (var entry : adminPages.entrySet()) {
+            assertSidebar(entry.getKey(), "Administrator navigation", "Customer navigation", entry.getValue());
+        }
+    }
+
+    private void assertSidebar(String path, String expectedPortal, String unexpectedPortal, String activeHref) throws Exception {
+        String body = page(path, expectedPortal);
+        assertFalse(body.contains(unexpectedPortal), body);
+        var activeLink = Pattern.compile("<a(?=[^>]*class=\"nav-link active\")(?=[^>]*href=\"" + Pattern.quote(activeHref) + "(?:;[^\"]*)?\")[^>]*>");
+        assertTrue(activeLink.matcher(body).find(), body);
+        if (expectedPortal.equals("Customer navigation")) {
+            int sidebarStart = body.indexOf("<aside");
+            int sidebarEnd = body.indexOf("</aside>", sidebarStart) + "</aside>".length();
+            var withdrawalLinks = Pattern.compile("<a[^>]*>Request withdrawal</a>", Pattern.CASE_INSENSITIVE).matcher(body.substring(sidebarStart, sidebarEnd));
+            assertTrue(withdrawalLinks.find(), body);
+            assertFalse(withdrawalLinks.find(), body);
+        }
+    }
 }

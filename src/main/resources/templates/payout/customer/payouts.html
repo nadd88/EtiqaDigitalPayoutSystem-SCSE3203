@@ -9,17 +9,7 @@
 </head>
 <body>
 <div class="dashboard-container">
-    <aside class="sidebar">
-        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
-        <p class="menu-heading">MENU</p>
-        <nav>
-            <a th:href="@{/transactions/customer}" class="nav-link">Dashboard</a>
-            <a th:href="@{/transactions/customer/history}" class="nav-link">Transactions</a>
-            <a th:href="@{/payouts/customer}" class="nav-link active" aria-current="page">Payouts</a>
-            <a th:href="@{/transactions/customer/withdrawal}" class="nav-link">Request Withdrawal</a>
-        </nav>
-        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
-    </aside>
+    <aside th:replace="~{fragments/sidebar :: customer('payouts')}"></aside>
     <main class="main-content">
         <header class="topbar"><div><h2>My Payouts</h2><p>Track your eMoney payouts and payment progress.</p></div><div class="profile"><div class="avatar">A</div><div><strong>Alex Morgan</strong><small>Customer · CUS1001</small></div></div></header>
         <div class="main-scroll-content">
