@@ -123,6 +123,37 @@ class BankingPageFlowTests {
         assertTrue(adminPage.contains("/js/admin-transactions.js"));
     }
 
+    @Test void landingPageRoutesToSeparateMockLoginPages() throws Exception {
+        String landingPage = page("/", "Your Money.");
+        assertTrue(landingPage.contains("href=\"/login/customer\""));
+        assertTrue(landingPage.contains("href=\"/login/admin\""));
+        assertFalse(landingPage.contains("href=\"/transactions/customer\""));
+        assertFalse(landingPage.contains("href=\"/transactions/admin\""));
+
+        String customerPage = page("/login/customer", "Welcome Back");
+        assertTrue(customerPage.contains("type=\"email\""));
+        assertTrue(customerPage.contains("data-toggle-password"));
+        assertTrue(customerPage.contains("Remember me"));
+        assertTrue(customerPage.contains("Register here"));
+        assertTrue(customerPage.contains("href=\"/login/admin\""));
+        assertTrue(customerPage.contains("data-success-url=\"/transactions/customer\""));
+        assertTrue(customerPage.contains("/js/login.js"));
+        assertFalse(customerPage.contains("name=\"password\""));
+
+        String adminPage = page("/login/admin", "Administrator Portal");
+        assertTrue(adminPage.contains("Sign in to access the administration dashboard."));
+        assertTrue(adminPage.contains("Admin ID or email"));
+        assertTrue(adminPage.contains("Admin Sign In"));
+        assertTrue(adminPage.contains("authorized administrators"));
+        assertTrue(adminPage.contains("href=\"/login/customer\""));
+        assertTrue(adminPage.contains("data-success-url=\"/transactions/admin\""));
+        assertTrue(adminPage.contains("/js/login.js"));
+        assertFalse(adminPage.contains("name=\"password\""));
+
+        page("/transactions/customer", "Bank accounts");
+        page("/transactions/admin", "Admin Dashboard");
+    }
+
     private void assertSidebar(String path, String expectedPortal, String unexpectedPortal, String activeHref) throws Exception {
         String body = page(path, expectedPortal);
         assertFalse(body.contains(unexpectedPortal), body);
