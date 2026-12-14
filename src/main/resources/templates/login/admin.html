@@ -47,16 +47,18 @@
             <h1 id="loginHeading">Administrator Portal</h1>
             <p class="admin-subtitle">Sign in to access the administration dashboard.</p>
 
-            <form class="login-form admin-form" data-demo-login th:attr="data-success-url=@{/transactions/admin}">
+            <form class="login-form admin-form" method="post" th:action="@{/wallets/login}">
+            <input type="hidden" name="portal" value="admin">
+            <p class="login-feedback" th:if="${param.error}" role="alert">Sign-in failed. Please check your demo account.</p>
                 <div class="form-field">
                     <label for="adminIdentity">Admin ID or email</label>
-                    <input id="adminIdentity" type="text" placeholder="Enter your admin ID or email" autocomplete="username" required>
+                    <input name="username" id="adminIdentity" type="text" placeholder="Enter your admin ID or email" autocomplete="username" required>
                 </div>
 
                 <div class="form-field">
                     <label for="adminPassword">Password</label>
                     <div class="password-field">
-                        <input id="adminPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <input name="password" id="adminPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                         <button class="password-toggle" type="button" data-toggle-password aria-controls="adminPassword" aria-label="Show password" aria-pressed="false">Show</button>
                     </div>
                 </div>
@@ -71,11 +73,12 @@
 
                 <button class="submit-button admin-submit" type="submit">Admin Sign In</button>
                 <p class="login-feedback" data-login-feedback role="status" aria-live="polite"></p>
+                <p class="login-feedback">Demo account: staff (password supplied in the project README).</p>
             </form>
 
             <p class="security-notice">
                 <span class="security-notice-icon" aria-hidden="true">!</span>
-                Access is restricted to authorized administrators. This demo page does not verify credentials.
+                Access is restricted to authorized administrators. Use your presentation demo account.
             </p>
             <p class="admin-return"><a th:href="@{/login/customer}"><span aria-hidden="true">←</span> Return to Customer Login</a></p>
         </div>

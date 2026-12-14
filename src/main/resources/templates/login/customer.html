@@ -23,16 +23,18 @@
             <p>Sign in to access your digital payout account and manage your money with ease.</p>
         </div>
 
-        <form class="login-form" data-demo-login th:attr="data-success-url=@{/transactions/customer}">
+        <form class="login-form" method="post" th:action="@{/wallets/login}">
+            <input type="hidden" name="portal" value="customer">
+            <p class="login-feedback" th:if="${param.error}" role="alert">Sign-in failed. Please check your demo account.</p>
             <div class="form-field">
                 <label for="customerEmail">Email address</label>
-                <input id="customerEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+                <input name="username" id="customerEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
             </div>
 
             <div class="form-field">
                 <label for="customerPassword">Password</label>
                 <div class="password-field">
-                    <input id="customerPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <input name="password" id="customerPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                     <button class="password-toggle" type="button" data-toggle-password aria-controls="customerPassword" aria-label="Show password" aria-pressed="false">Show</button>
                 </div>
             </div>
@@ -47,6 +49,7 @@
 
             <button class="submit-button customer-submit" type="submit">Log In</button>
             <p class="login-feedback" data-login-feedback role="status" aria-live="polite"></p>
+                <p class="login-feedback">Demo account: alex.morgan@example.test (password supplied in the project README).</p>
         </form>
 
         <p class="register-prompt">Don't have an account? <a class="text-link" href="#" data-demo-link data-demo-message="Registration is not available in this demo.">Register here</a></p>

@@ -35,17 +35,17 @@
         <section class="summary-cards" aria-label="Transaction summary">
             <div class="summary-card balance-card">
                 <p>Total Transactions</p>
-                <h2>8</h2>
+                <h2 th:text="${8 + integratedTransactions.size()}">8</h2>
                 <small>All recorded activities</small>
             </div>
             <div class="summary-card">
                 <p>Completed Transactions</p>
-                <h2>3</h2>
+                <h2 th:text="${3 + integratedTransactions.?[status == 'completed'].size()}">3</h2>
                 <small>Successfully completed</small>
             </div>
             <div class="summary-card">
                 <p>Pending Transactions</p>
-                <h2>2</h2>
+                <h2 th:text="${2 + integratedTransactions.?[status == 'pending'].size()}">2</h2>
                 <small>Awaiting review</small>
             </div>
         </section>
@@ -96,6 +96,15 @@
                     </tr>
                     </thead>
                     <tbody>
+                    <tr th:each="entry : ${integratedTransactions}"
+                        th:attr="data-id=${entry.id},data-type=${entry.type},data-status=${entry.status},data-customer-id=${entry.customerId},data-date=${entry.date},data-time=${entry.time},data-completed-at=${entry.status == 'completed' ? entry.lastUpdated : ''}">
+                        <td th:text="'#' + ${entry.id}">Reference</td>
+                        <td th:text="${#strings.capitalize(entry.type)}">Payout</td>
+                        <td th:text="${entry.date}">Date</td>
+                        <td class="amount" th:classappend="${entry.type == 'withdrawal' ? 'negative' : ''}" th:text="(${entry.type == 'withdrawal' ? '- RM ' : '+ RM '}) + ${#numbers.formatDecimal(entry.amount,1,'COMMA',2,'POINT')}">RM 0.00</td>
+                        <td><span class="status" th:classappend="${entry.status}" th:text="${#strings.capitalize(entry.status)}">Completed</span></td>
+                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><button th:if="${entry.status == 'completed'}" type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
+                    </tr>
                     <tr data-id="TXN1001" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="04 Dec 2026" data-time="10:25 AM" data-completed-at="2026-12-04T10:28:00">
                         <td>#TXN1001</td>
                         <td>Payout</td>

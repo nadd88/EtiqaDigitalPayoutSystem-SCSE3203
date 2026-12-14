@@ -78,7 +78,7 @@
         const label=wallet?({pending:"Awaiting credit",processing:"Credit in progress",completed:"Credit recorded",cancelled:"Cancelled",rejected:"Rejected",voided:"Voided"}[status]||"Unknown"):titleCase(status);
         setText("customerCreditStatus",label);
         $("customerCreditStatus").className="payout-credit-status "+status;
-        setText("customerCreditNote",wallet?(status==="completed"?"Simulated credit only. Your actual wallet balance has not been updated.":isClosed(status)?"No new wallet credit is initiated by this closed payout.":"Funds will be credited after successful processing in the planned system."):"Legacy payment method. This record is not a wallet credit.");
+        setText("customerCreditNote",wallet?(status==="completed"?(payout.demoWalletCredit?"Simulated credit added to your linked demo wallet.":"Simulated credit only. Sign in for linked wallet updates."):isClosed(status)?"No new wallet credit is initiated by this closed payout.":"Funds will be credited after successful processing in the planned system."):"Legacy payment method. This record is not a wallet credit.");
     }
     function renderDetails(payout){
         setText("customerPayoutDetailsTitle",payout.id);

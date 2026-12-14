@@ -23,7 +23,12 @@ class BankingPageFlowTests {
     URI url(String path) { return URI.create("http://127.0.0.1:"+port+path); }
     HttpResponse<String> get(String path) throws Exception { return client.send(HttpRequest.newBuilder(url(path)).GET().build(),HttpResponse.BodyHandlers.ofString()); }
     HttpResponse<String> post(String path, Map<String,String> fields) throws Exception {
-        String body = fields.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(),StandardCharsets.UTF_8)+"="+URLEncoder.encode(e.getValue(),StandardCharsets.UTF_8)).reduce((a,b) -> a+"&"+b).orElse("");
+        var page = get("/banking/accounts");
+        var token = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
+        assertTrue(token.find(), "Banking form CSRF token missing");
+        var submitted = new java.util.HashMap<>(fields);
+        submitted.put("_csrf", token.group(1));
+        String body = submitted.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(),StandardCharsets.UTF_8)+"="+URLEncoder.encode(e.getValue(),StandardCharsets.UTF_8)).reduce((a,b) -> a+"&"+b).orElse("");
         return client.send(HttpRequest.newBuilder(url(path)).header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());
     }
     String location(HttpResponse<String> response) { assertEquals(302,response.statusCode(),response.body()); return response.headers().firstValue("location").orElseThrow(); }
@@ -123,7 +128,7 @@ class BankingPageFlowTests {
         assertTrue(adminPage.contains("/js/admin-transactions.js"));
     }
 
-    @Test void landingPageRoutesToSeparateMockLoginPages() throws Exception {
+    @Test void landingPageRoutesToSeparateDemoLoginPages() throws Exception {
         String landingPage = page("/", "Your Money.");
         assertTrue(landingPage.contains("href=\"/login/customer\""));
         assertTrue(landingPage.contains("href=\"/login/admin\""));
@@ -136,9 +141,9 @@ class BankingPageFlowTests {
         assertTrue(customerPage.contains("Remember me"));
         assertTrue(customerPage.contains("Register here"));
         assertTrue(customerPage.contains("href=\"/login/admin\""));
-        assertTrue(customerPage.contains("data-success-url=\"/transactions/customer\""));
+        assertTrue(customerPage.contains("action=\"/wallets/login\""));
         assertTrue(customerPage.contains("/js/login.js"));
-        assertFalse(customerPage.contains("name=\"password\""));
+        assertTrue(customerPage.contains("name=\"password\""));
 
         String adminPage = page("/login/admin", "Administrator Portal");
         assertTrue(adminPage.contains("Sign in to access the administration dashboard."));
@@ -146,9 +151,9 @@ class BankingPageFlowTests {
         assertTrue(adminPage.contains("Admin Sign In"));
         assertTrue(adminPage.contains("authorized administrators"));
         assertTrue(adminPage.contains("href=\"/login/customer\""));
-        assertTrue(adminPage.contains("data-success-url=\"/transactions/admin\""));
+        assertTrue(adminPage.contains("action=\"/wallets/login\""));
         assertTrue(adminPage.contains("/js/login.js"));
-        assertFalse(adminPage.contains("name=\"password\""));
+        assertTrue(adminPage.contains("name=\"password\""));
 
         page("/transactions/customer", "Bank accounts");
         page("/transactions/admin", "Admin Dashboard");

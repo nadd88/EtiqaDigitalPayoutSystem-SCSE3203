@@ -115,10 +115,10 @@
         return records;
     }
 
-    const transactions = loadTransactions();
+    const transactions = [...loadTransactions().filter(t => !t.integrated), ...(window.etiqaIntegratedTransactions || [])];
 
     function saveTransactions() {
-        window.localStorage.setItem(storageKey, JSON.stringify(transactions));
+        window.localStorage.setItem(storageKey, JSON.stringify(transactions.filter(t => !t.integrated)));
     }
 
     function showManagementNotice(message) {
@@ -304,10 +304,10 @@
             if (transaction.status === "completed") {
                 actions.append(createActionButton("View Receipt", "receipt", transaction.id));
             }
-            if (allowedStatusChanges(transaction.status).length > 0) {
+            if (!transaction.integrated && allowedStatusChanges(transaction.status).length > 0) {
                 actions.append(createActionButton("Update Status", "update", transaction.id));
             }
-            if (transaction.status !== "voided") {
+            if (!transaction.integrated && transaction.status !== "voided") {
                 actions.append(createActionButton("Void", "void", transaction.id));
             }
             actionCell.append(actions);

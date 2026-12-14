@@ -28,9 +28,7 @@
                         </p>
                     </div>
                     <div class="profile">
-                        <span class="phase-label">
-                            Progress demo
-                        </span>
+
                         <div class="avatar">
                             A
                         </div>
@@ -50,7 +48,7 @@
                             Sample data only
                         </b>
                         <span>
-                            Session-only views · No bank connection or real transfer
+                            Sample data · Sign in to connect to the shared demo wallet. No real transfer.
                         </span>
                     </div>
                     <div th:if="${notice}" class="alert success-alert" role="status" th:text="${notice}">
@@ -61,7 +59,7 @@
                     </div>
                     <footer class="module-footer">
                         <span>
-                            Etiqa eMoney · Member 4
+                            Etiqa eMoney
                         </span>
                         <form method="post" th:action="@{/banking/demo/reset}">
                             <button class="text-button" type="submit">

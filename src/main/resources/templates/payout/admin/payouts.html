@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payout Management | Etiqa eMoney</title>
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <meta name="demo-staff" th:content="${demoStaff}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <link rel="stylesheet" th:href="@{/css/admin.css}">
     <link rel="stylesheet" th:href="@{/css/admin-payouts.css}">
@@ -20,7 +23,7 @@
         <div class="main-scroll-content">
             <section class="welcome-section">
                 <h1>Payout Overview</h1>
-                <p>Phase 1 demo · Wallet credit is simulated; balances and transactions are not yet connected.</p>
+                <p>Sample data only · Signed-in staff can credit linked demo wallets and create transaction records.</p>
             </section>
 
             <p id="payoutManagementNotice" class="admin-notice" role="status" hidden></p>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{wallets/layout :: layout('Wallet Management', ~{::#page})}">
+<body><section id="page">
+    <div class="page-heading"><div><p class="eyebrow">WALLET MANAGEMENT</p><h1>Customer wallets</h1><p>Create and maintain customer eMoney wallet records.</p></div><a class="button primary-button" th:href="@{/wallets/new}">+ Create wallet</a></div>
+
+    <div class="wallet-stat-grid" aria-label="Wallet totals">
+        <div class="wallet-stat"><span>Total wallets</span><strong th:text="${totalWallets}">0</strong></div>
+        <div class="wallet-stat"><span>Active</span><strong class="stat-active" th:text="${activeWallets}">0</strong></div>
+        <div class="wallet-stat"><span>Inactive</span><strong class="stat-inactive" th:text="${inactiveWallets}">0</strong></div>
+    </div>
+
+    <form class="wallet-filter panel" method="get" th:action="@{/wallets}" role="search">
+        <div class="filter-search"><label for="wallet-search">Search wallets</label><input id="wallet-search" type="search" name="q" th:value="${query}" placeholder="Wallet ID, customer or email" autocomplete="off"></div>
+        <div class="filter-status"><label for="wallet-status">Status</label><select id="wallet-status" name="status"><option value="All" th:selected="${statusFilter == 'All'}">All statuses</option><option value="Active" th:selected="${statusFilter == 'Active'}">Active</option><option value="Inactive" th:selected="${statusFilter == 'Inactive'}">Inactive</option></select></div>
+        <button class="button primary-button" type="submit">Apply filters</button><a class="button secondary-button" th:href="@{/wallets}">Clear</a>
+    </form>
+
+    <p class="result-count" th:if="${!wallets.isEmpty()}" th:text="${wallets.size()} + ' wallet(s) shown'">Wallets shown</p>
+    <div class="wallet-grid" th:if="${!wallets.isEmpty()}">
+        <article class="panel wallet-card" th:each="wallet : ${wallets}">
+            <div class="wallet-card-top"><div><p class="eyebrow" th:text="${wallet.id}">EMW-2048</p><h2 th:text="${wallet.customerName}">Customer</h2></div><span class="tag" th:classappend="${wallet.status == 'Active'} ? ' completed' : ' cancelled'" th:text="${wallet.status}">Active</span></div>
+            <p class="wallet-email" th:text="${wallet.email}">customer@example.test</p>
+            <div class="wallet-balance"><span>Current balance</span><strong th:text="${wallet.currency} + ' ' + ${#numbers.formatDecimal(wallet.balance,1,'COMMA',2,'POINT')}">MYR 0.00</strong><small th:text="${wallet.currency} + ' ' + ${#numbers.formatDecimal(wallet.availableFunds,1,'COMMA',2,'POINT')} + ' available'">MYR 0.00 available</small></div>
+            <div class="row-actions"><a th:href="@{/wallets/{id}(id=${wallet.id})}">View details</a><a class="button button-small secondary-button" th:href="@{/wallets/{id}/edit(id=${wallet.id})}">Edit</a><a class="danger-link" th:if="${wallet.status == 'Active'}" th:href="@{/wallets/{id}/deactivate(id=${wallet.id})}">Deactivate</a></div>
+        </article>
+    </div>
+    <div class="empty-state" th:if="${wallets.isEmpty() and totalWallets == 0}"><h2>No wallets yet</h2><p>Create a customer wallet to get started.</p><a class="button primary-button" th:href="@{/wallets/new}">Create your first wallet</a></div>
+    <div class="empty-state" th:if="${wallets.isEmpty() and totalWallets > 0}"><h2>No matching wallets</h2><p>Try another search phrase or choose a different status.</p><a class="button secondary-button" th:href="@{/wallets}">Clear search and filters</a></div>
+</section></body></html>

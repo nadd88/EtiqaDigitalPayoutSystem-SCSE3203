@@ -10,6 +10,7 @@
     <p class="menu-heading">MENU</p>
     <nav aria-label="Customer navigation">
         <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null" th:href="@{/transactions/customer}">Dashboard</a>
+        <a class="nav-link" th:classappend="${activePage == 'wallet-balance'} ? 'active'" th:attr="aria-current=${activePage == 'wallet-balance'} ? 'page' : null" th:href="@{/wallets/balance}">My Wallet Balance</a>
         <a class="nav-link" th:classappend="${activePage == 'accounts'} ? 'active'" th:attr="aria-current=${activePage == 'accounts'} ? 'page' : null" th:href="@{/banking/accounts}">Bank accounts</a>
         <a class="nav-link" th:classappend="${activePage == 'banking-history'} ? 'active'" th:attr="aria-current=${activePage == 'banking-history'} ? 'page' : null" th:href="@{/banking/withdrawals}">Withdrawal history</a>
         <a class="nav-link" th:classappend="${activePage == 'transactions'} ? 'active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null" th:href="@{/transactions/customer/history}">Transactions</a>
@@ -17,6 +18,7 @@
         <a class="nav-link" th:classappend="${activePage == 'withdrawal-request'} ? 'active'" th:attr="aria-current=${activePage == 'withdrawal-request'} ? 'page' : null" th:href="@{/transactions/customer/withdrawal}">Request Withdrawal</a>
     </nav>
     <div class="sidebar-bottom">
+        <form th:if="${demoSignedIn}" method="post" th:action="@{/wallets/logout}"><button type="submit" class="nav-link back-home-button">Sign out</button></form>
         <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
     </div>
 </aside>
@@ -26,12 +28,15 @@
     <p class="menu-heading">ADMIN MENU</p>
     <nav aria-label="Administrator navigation">
         <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null" th:href="@{/transactions/admin}">Dashboard</a>
+        <a class="nav-link" th:classappend="${activePage == 'wallets'} ? 'active'" th:attr="aria-current=${activePage == 'wallets'} ? 'page' : null" th:href="@{/wallets}">Wallet Management</a>
+        <a class="nav-link" th:classappend="${activePage == 'wallet-balance'} ? 'active'" th:attr="aria-current=${activePage == 'wallet-balance'} ? 'page' : null" th:href="@{/wallets/balance}">Wallet Balance Overview</a>
         <a class="nav-link" th:classappend="${activePage == 'transactions'} ? 'active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null" th:href="@{/transactions/admin/manage}">Transactions</a>
         <a class="nav-link" th:classappend="${activePage == 'payouts'} ? 'active'" th:attr="aria-current=${activePage == 'payouts'} ? 'page' : null" th:href="@{/payouts/admin}">Payout Management</a>
         <a class="nav-link" th:classappend="${activePage == 'record'} ? 'active'" th:attr="aria-current=${activePage == 'record'} ? 'page' : null" th:href="@{/transactions/admin/record}">Record Transaction</a>
         <a class="nav-link" th:classappend="${activePage == 'audit'} ? 'active'" th:attr="aria-current=${activePage == 'audit'} ? 'page' : null" th:href="@{/transactions/admin/audit}">Audit History</a>
     </nav>
     <div class="sidebar-bottom">
+        <form th:if="${demoSignedIn}" method="post" th:action="@{/wallets/logout}"><button type="submit" class="nav-link back-home-button">Sign out</button></form>
         <a th:href="@{/}" class="nav-link back-home-button">Back To Home</a>
     </div>
 </aside>

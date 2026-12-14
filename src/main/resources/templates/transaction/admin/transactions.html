@@ -156,6 +156,7 @@
 <div th:replace="~{fragments/receipt-preview :: receiptPreview}"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script th:src="@{/js/transaction-receipts.js}" defer></script>
+<script th:inline="javascript">window.etiqaIntegratedTransactions = /*[[${integratedTransactions}]]*/ [];</script>
 <script th:src="@{/js/admin-transactions.js}" defer></script>
 </body>
 </html>

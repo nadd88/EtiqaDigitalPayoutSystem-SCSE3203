@@ -13,7 +13,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/banking")
 public class BankingController {
+    private final com.example.demo.DemoIntegration integration;
+    public BankingController(com.example.demo.DemoIntegration integration) { this.integration = integration; }
     private BankingDemoState state(HttpSession session) {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) return integration.banking();
         synchronized (session) {
             var state = (BankingDemoState) session.getAttribute("member4Demo");
             if (state == null) { state = new BankingDemoState(); session.setAttribute("member4Demo", state); }
@@ -181,7 +185,8 @@ public class BankingController {
     }
     @PostMapping("/demo/reset")
     String reset(HttpSession session, RedirectAttributes flash) {
-        synchronized (session) { session.setAttribute("member4Demo",new BankingDemoState()); }
+        var demo = state(session);
+        synchronized (demo) { demo.resetSample(); }
         flash.addFlashAttribute("notice","Your Member 4 demo data has been reset.");
         return "redirect:/banking/accounts";
     }

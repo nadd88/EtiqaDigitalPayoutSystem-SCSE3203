@@ -226,7 +226,7 @@
             statusReason.required = nextStatus.value === "rejected";
         });
 
-        statusForm.onsubmit = event => {
+        statusForm.onsubmit = async event => {
             event.preventDefault();
             if (!statusForm.reportValidity()) return;
             refreshPayouts();
@@ -239,11 +239,34 @@
             }
             statusReason.setCustomValidity("");
             if (!window.confirm(`Change ${payout.id} status to ${titleCase(nextStatus.value)}?`)) return;
+            const selectedStatus = nextStatus.value;
+            if (selectedStatus === "completed" && payout.paymentMethod === "eMoney Wallet" &&
+                    document.querySelector('meta[name="demo-staff"]')?.content === "true") {
+                const button = statusForm.querySelector('[type="submit"]');
+                if (button) button.disabled = true;
+                try {
+                    const response = await fetch("/demo/payout-credit", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json",
+                            [document.querySelector('meta[name="_csrf_header"]').content]: document.querySelector('meta[name="_csrf"]').content },
+                        body: JSON.stringify({ reference: payout.id + ":" + payout.history[0].at,
+                            payoutId: payout.id, customerId: payout.customerId, amount: Number(payout.amount) })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message || "Demo credit failed. Please sign in as staff.");
+                    payout.demoWalletCredit = true;
+                    payout.transactionReference = data.id;
+                } catch (error) {
+                    statusDialog.close();
+                    notify(error.message || "Could not connect to the demo wallet.");
+                    return;
+                } finally { if (button) button.disabled = false; }
+            }
             const timestamp = new Date().toISOString();
-            payout.status = nextStatus.value;
+            payout.status = selectedStatus;
             payout.history.push({ status: nextStatus.value, at: timestamp, remark: nextStatus.value === "rejected"
                 ? `Rejected: ${statusReason.value.trim()}`
-                : nextStatus.value === "completed" ? (payout.paymentMethod === "eMoney Wallet" ? "Simulated wallet credit completed. No real balance was changed." : "Legacy payout marked completed in demo. No real funds moved.") : "Payout is being processed." });
+                : nextStatus.value === "completed" ? (payout.paymentMethod === "eMoney Wallet" ? "Simulated wallet credit completed. No real funds moved." : "Legacy payout marked completed in demo. No real funds moved.") : "Payout is being processed." });
             savePayouts();
             statusDialog.close();
             displayAdminPayouts();
