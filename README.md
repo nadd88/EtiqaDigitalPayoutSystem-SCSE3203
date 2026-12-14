@@ -21,18 +21,6 @@ After starting the application, use your local server address and the following 
 |:---:|:---:|
 | ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
 
-| Payout Management | Payout Tracking |
-|:---:|:---:|
-| ![Payout Management](docs/screenshots/payout-management.png) | ![Payout Tracking](docs/screenshots/payout-tracking.png) |
-
-| Transaction Management | Transaction History & Receipts |
-|:---:|:---:|
-| ![Transaction Management](docs/screenshots/transaction-management.png) | ![Transaction History & Receipts](docs/screenshots/transaction-history.png) |
-
-| Bank Account Management | Withdrawal Request |
-|:---:|:---:|
-| ![Bank Account Management](docs/screenshots/bank-accounts.png) | ![Withdrawal Request](docs/screenshots/withdrawal-request.png) |
-
 ## System Modules
 
 | No. | Module | Owner | Key Features |
