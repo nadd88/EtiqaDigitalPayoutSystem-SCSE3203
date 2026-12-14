@@ -11,9 +11,9 @@ An eMoney wallet and digital payout management prototype built with Spring Boot,
 | Administrator / Staff | `staff` | `EtiqaStaff123!` |
 | Customer | `alex.morgan@example.test` | `EtiqaCustomer123!` |
 
-After starting the application, open the [Homepage](http://127.0.0.1:8081/), [Admin Login](http://127.0.0.1:8081/login/admin) or [Customer Login](http://127.0.0.1:8081/login/customer).
+After starting the application, open the [Homepage](http://127.0.0.1:8085/), [Admin Login](http://127.0.0.1:8085/login/admin) or [Customer Login](http://127.0.0.1:8085/login/customer).
 
-> These are fictional classroom demo accounts for local use only. Sign in to demonstrate linked wallet and transaction data. Use separate browser profiles for independent role sessions; payout tracking itself shares localStorage within the same browser profile and origin.
+> This application uses simulated data for academic demonstration purposes. Run the application locally before opening the links above.
 
 ## System Modules
 
@@ -78,16 +78,16 @@ cd EtiqaDigitalPayoutSystem-SCSE3203
 
 ```powershell
 java -version
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
 ```
 
 **macOS / Linux**
 
 ```bash
-sh scripts/run-demo.sh
+PORT=8085 sh scripts/run-demo.sh
 ```
 
-Open http://127.0.0.1:8081/ and use the accounts above. Stop the application with `Ctrl+C`. If the port is occupied, change it to another available port and update the browser URL.
+Open http://127.0.0.1:8085/ and use the accounts above. Stop the application with `Ctrl+C`. If the port is occupied, change it to another available port and update the browser URL.
 
 <details>
 <summary>Windows setup and troubleshooting</summary>
@@ -101,7 +101,7 @@ $env:TEMP = "C:\Windows\Temp"
 $env:TMP = "C:\Windows\Temp"
 $env:JAVA_TOOL_OPTIONS = "$env:JAVA_TOOL_OPTIONS -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
 $env:MAVEN_USER_HOME = "$PWD\.build\maven"
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
 ```
 
 Command Prompt (`C:\...>` prompt) equivalent:
@@ -113,14 +113,14 @@ set "TEMP=C:\Windows\Temp"
 set "TMP=C:\Windows\Temp"
 set "JAVA_TOOL_OPTIONS=%JAVA_TOOL_OPTIONS% -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
 java -version
-mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
+mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
 ```
 
 Use the PowerShell version only in a PowerShell terminal; `$env:...` commands are not valid in Command Prompt.
 
-Open <http://127.0.0.1:8081/> for the landing page, then choose **Admin Portal** or **Customer Portal**. Sign in with one of the two demo roles above. The first start needs internet access to download Maven and project dependencies; it may take a few minutes. Stop the server with Ctrl+C.
+Open <http://127.0.0.1:8085/> for the landing page, then choose **Admin Portal** or **Customer Portal**. Sign in with one of the two demo roles above. The first start needs internet access to download Maven and project dependencies; it may take a few minutes. Stop the server with Ctrl+C.
 
-This project targets Java 21. If Java reports an AF_UNIX selector socket error caused by a long Windows temporary directory path, set its temp path to `C:\Windows\Temp` as shown above. The Java setting is independent: check `java -version` and use JDK 21. If your JDK 21 is installed elsewhere, change `JAVA_HOME` to that JDK's folder. If the same AF_UNIX error remains in a Codex-launched terminal, open a normal Windows Terminal or Command Prompt from the Start menu and run the commands there. If port 8081 is busy, change `--server.port=8081` to `--server.port=8082` and open port 8082 in your browser.
+This project targets Java 21. If Java reports an AF_UNIX selector socket error caused by a long Windows temporary directory path, set its temp path to `C:\Windows\Temp` as shown above. The Java setting is independent: check `java -version` and use JDK 21. If your JDK 21 is installed elsewhere, change `JAVA_HOME` to that JDK's folder. If the same AF_UNIX error remains in a Codex-launched terminal, open a normal Windows Terminal or Command Prompt from the Start menu and run the commands there. If port 8085 is busy, change `--server.port=8085` to `--server.port=8082` and open port 8082 in your browser.
 
 </details>
 
@@ -181,15 +181,3 @@ See also [Member 4 progress demo guide](docs/member4-progress-demo.md).
 Run `.\mvnw.cmd test` on Windows, or `sh mvnw test` on macOS / Linux.
 
 The integrated Phase 1 version passed 18 Java tests and separate browser regression checks for Payout Management (24) and Payout Tracking (18). These checks cover navigation, form handling, shared demo credit and reservations, and payout status updates.
-
-## Phase 1 Scope and Limitations
-
-The project briefing requires complete JSP/Thymeleaf views, clear layout/navigation, individual ownership and integration into one team application. The supplied rubric explicitly says backend functionality is not required for this phase.
-
-The application uses fictional classroom data only. Signed-in staff can credit linked active MYR sample wallets when completing a payout, creating a corresponding server-memory transaction with duplicate-credit protection. Signed-in customer withdrawal requests reserve funds from the same sample wallet; cancellation releases them. The initial Alex Morgan sample balance is RM2,450.00. Server-memory state resets on application restart; payout records and legacy transaction samples use browser localStorage, which can persist across restarts.
-
-Some original Phase 1 views remain accessible without authentication for demonstration. Anonymous banking views use isolated session samples, and anonymous payout completion does not credit the shared wallet. Use the signed-in role workflow for the integrated demonstration. Existing sample transaction records are illustrative; this is not a reconciled financial ledger. The demo reset button resets banking sample records (including shared signed-in banking records), not all application data.
-
-Production authentication, comprehensive role enforcement, database persistence, real payment settlement and security hardening are Phase 2 work. No real money is moved or ownership verified. Do not enter real customer data or reuse the demo passwords.
-
-Do not enter real customer information or reuse these demonstration passwords outside the local prototype.
