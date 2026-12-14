@@ -72,4 +72,28 @@ class BankingPageFlowTests {
         assertEquals(404,get("/banking/withdrawals/not-found").statusCode());
         browser(); page("/banking/accounts","Maybank");
     }
+    @Test void customerSidebarKeepsLabelsOrderAndOneCurrentPageAcrossModules() throws Exception {
+        var paths = new String[]{"/transactions/customer", "/transactions/customer/history", "/banking/accounts", "/banking/withdrawals/new", "/banking/withdrawals"};
+        var labels = java.util.List.of("Dashboard", "Transactions", "Bank accounts", "Request withdrawal", "Withdrawal history");
+        for (int i = 0; i < paths.length; i++) {
+            String html = page(paths[i], "customer-sidebar.css");
+            var sidebar = Pattern.compile("<aside\\b.*?</aside>", Pattern.DOTALL).matcher(html);
+            assertTrue(sidebar.find(), html);
+            String aside = sidebar.group();
+            var nav = Pattern.compile("<nav\\b.*?</nav>", Pattern.DOTALL).matcher(aside);
+            assertTrue(nav.find());
+            String links = nav.group();
+            int previous = -1;
+            for (String label : labels) {
+                int index = links.indexOf(">" + label + "</a>");
+                assertTrue(index > previous, "Wrong sidebar order on " + paths[i]);
+                previous = index;
+            }
+            assertEquals(1, Pattern.compile("aria-current=\"page\"").matcher(links).results().count());
+            var current = Pattern.compile("<a[^>]*aria-current=\"page\"[^>]*>([^<]+)</a>").matcher(links);
+            assertTrue(current.find());
+            assertEquals(labels.get(i), current.group(1));
+        }
+    }
+
 }

@@ -8,50 +8,14 @@
         </title>
         <link rel="stylesheet" th:href="@{/css/customer.css}">
         <link rel="stylesheet" th:href="@{/css/banking.css}">
+        <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
     </head>
     <body class="member4">
         <a class="skip-link" href="#main">
             Skip to content
         </a>
         <div class="dashboard-container">
-            <aside class="sidebar">
-                <a class="logo" th:href="@{/}">
-                    eTiQa
-                    <span class="logo-smile">
-                    </span>
-                    <small>
-                        eMoney
-                    </small>
-                </a>
-                <p class="menu-heading">
-                    CUSTOMER PORTAL
-                </p>
-                <nav aria-label="Customer navigation">
-                    <a class="nav-link" th:href="@{/transactions/customer}">
-                        Dashboard
-                    </a>
-                    <a class="nav-link" th:href="@{/transactions/customer/history}">
-                        Transactions
-                    </a>
-                    <a class="nav-link" th:classappend="${section == 'accounts'} ? ' active'" th:attr="aria-current=${section == 'accounts'} ? 'page' : null" th:href="@{/banking/accounts}">
-                        Bank accounts
-                    </a>
-                    <a class="nav-link" th:classappend="${section == 'withdraw'} ? ' active'" th:attr="aria-current=${section == 'withdraw'} ? 'page' : null" th:href="@{/banking/withdrawals/new}">
-                        Request withdrawal
-                    </a>
-                    <a class="nav-link" th:classappend="${section == 'history'} ? ' active'" th:attr="aria-current=${section == 'history'} ? 'page' : null" th:href="@{/banking/withdrawals}">
-                        Withdrawal history
-                    </a>
-                </nav>
-                <div class="sidebar-bottom">
-                    <small>
-                        Member 4 · Phase 1
-                    </small>
-                    <a th:href="@{/}" class="nav-link back-home-button">
-                        Back to home
-                    </a>
-                </div>
-            </aside>
+            <aside th:replace="~{fragments/customer-sidebar :: sidebar(${section})}"></aside>
             <main class="main-content" id="main">
                 <header class="topbar">
                     <div>

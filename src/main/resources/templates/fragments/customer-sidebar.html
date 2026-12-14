@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar customer-sidebar" th:fragment="sidebar(activePage)">
+    <a class="logo" th:href="@{/}">eTiQa<span class="logo-smile"></span><small>eMoney</small></a>
+    <p class="menu-heading">CUSTOMER PORTAL</p>
+    <nav aria-label="Customer navigation">
+        <a class="nav-link" th:href="@{/transactions/customer}" th:classappend="${activePage == 'dashboard'} ? ' active'" th:attr="aria-current=${activePage == 'dashboard'} ? 'page' : null">Dashboard</a>
+        <a class="nav-link" th:href="@{/transactions/customer/history}" th:classappend="${activePage == 'transactions'} ? ' active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null">Transactions</a>
+        <a class="nav-link" th:href="@{/banking/accounts}" th:classappend="${activePage == 'accounts'} ? ' active'" th:attr="aria-current=${activePage == 'accounts'} ? 'page' : null">Bank accounts</a>
+        <a class="nav-link" th:href="@{/banking/withdrawals/new}" th:classappend="${activePage == 'withdraw'} ? ' active'" th:attr="aria-current=${activePage == 'withdraw'} ? 'page' : null">Request withdrawal</a>
+        <a class="nav-link" th:href="@{/banking/withdrawals}" th:classappend="${activePage == 'history'} ? ' active'" th:attr="aria-current=${activePage == 'history'} ? 'page' : null">Withdrawal history</a>
+    </nav>
+    <div class="sidebar-bottom"><small>Customer portal</small><a th:href="@{/}" class="nav-link back-home-button">Back to home</a></div>
+</aside>
+</body>
+</html>

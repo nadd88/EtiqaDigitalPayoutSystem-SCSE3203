@@ -1,0 +1,46 @@
+/* One customer navigation geometry for transaction and banking views. */
+.sidebar.customer-sidebar,
+.member4 .sidebar.customer-sidebar {
+    width: 220px;
+    padding: 26px 18px;
+    background: #171717;
+}
+.sidebar.customer-sidebar ~ .main-content { left: 220px; }
+.sidebar.customer-sidebar .logo,
+.member4 .sidebar.customer-sidebar .logo {
+    margin: 0 0 35px;
+    font-size: 26px;
+    letter-spacing: -1px;
+    line-height: normal;
+    text-decoration: none;
+    color: white;
+}
+.sidebar.customer-sidebar .menu-heading { margin: 0 0 18px; font-size: 11px; line-height: 16px; }
+.sidebar.customer-sidebar nav { gap: 6px; }
+.sidebar.customer-sidebar .nav-link,
+.member4 .sidebar.customer-sidebar .nav-link {
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 20px;
+    border-radius: 8px;
+}
+.sidebar.customer-sidebar .nav-link.active { background: #f5c400; color: #171717; font-weight: 600; }
+.sidebar.customer-sidebar .sidebar-bottom { margin-top: auto; }
+.sidebar.customer-sidebar .sidebar-bottom small { color: #a5a5a5; font-size: 11px; }
+.sidebar.customer-sidebar .back-home-button { margin-top: 12px; }
+@media (max-width: 900px) {
+    .sidebar.customer-sidebar, .member4 .sidebar.customer-sidebar { width: 190px; }
+    .sidebar.customer-sidebar ~ .main-content { left: 190px; }
+}
+@media (max-width: 600px) {
+    .sidebar.customer-sidebar, .member4 .sidebar.customer-sidebar {
+        width: 100%; height: 60px; padding: 8px 12px;
+    }
+    .sidebar.customer-sidebar ~ .main-content { left: 0; top: 60px; }
+    .sidebar.customer-sidebar .logo,
+    .sidebar.customer-sidebar .menu-heading,
+    .sidebar.customer-sidebar .sidebar-bottom { display: none; }
+    .sidebar.customer-sidebar nav { flex-direction: row; gap: 6px; overflow-x: auto; }
+    .sidebar.customer-sidebar .nav-link,
+    .member4 .sidebar.customer-sidebar .nav-link { font-size: 11px; padding: 10px 9px; }
+}
