@@ -11,9 +11,9 @@ An eMoney wallet and digital payout management prototype built with Spring Boot,
 | Administrator / Staff | `staff` | `EtiqaStaff123!` |
 | Customer | `alex.morgan@example.test` | `EtiqaCustomer123!` |
 
-After starting the application, open the [Homepage](http://127.0.0.1:8085/), [Admin Login](http://127.0.0.1:8085/login/admin) or [Customer Login](http://127.0.0.1:8085/login/customer).
+After starting the application, use your local server address and the following routes: **Homepage** (`/`), **Admin Login** (`/login/admin`), or **Customer Login** (`/login/customer`). The port depends on your own run configuration.
 
-> This application uses simulated data for academic demonstration purposes. Run the application locally before opening the links above.
+> This application uses simulated data for academic demonstration purposes. Run the application locally before accessing the routes above.
 
 ## System Modules
 
@@ -78,16 +78,16 @@ cd EtiqaDigitalPayoutSystem-SCSE3203
 
 ```powershell
 java -version
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
 ```
 
 **macOS / Linux**
 
 ```bash
-PORT=8085 sh scripts/run-demo.sh
+sh scripts/run-demo.sh
 ```
 
-Open http://127.0.0.1:8085/ and use the accounts above. Stop the application with `Ctrl+C`. If the port is occupied, change it to another available port and update the browser URL.
+The commands above use port 8081 as an example (the shell script default). Check the Spring Boot startup log for your actual port and open the corresponding local address, such as `http://127.0.0.1:8081/`. Use the accounts above. Stop the application with `Ctrl+C`. If the port is occupied, choose any available port in the launch command (or set PORT for the shell script) and use that port in your browser.
 
 <details>
 <summary>Windows setup and troubleshooting</summary>
@@ -101,7 +101,7 @@ $env:TEMP = "C:\Windows\Temp"
 $env:TMP = "C:\Windows\Temp"
 $env:JAVA_TOOL_OPTIONS = "$env:JAVA_TOOL_OPTIONS -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
 $env:MAVEN_USER_HOME = "$PWD\.build\maven"
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
 ```
 
 Command Prompt (`C:\...>` prompt) equivalent:
@@ -113,14 +113,14 @@ set "TEMP=C:\Windows\Temp"
 set "TMP=C:\Windows\Temp"
 set "JAVA_TOOL_OPTIONS=%JAVA_TOOL_OPTIONS% -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
 java -version
-mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8085 --server.address=127.0.0.1"
+mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
 ```
 
 Use the PowerShell version only in a PowerShell terminal; `$env:...` commands are not valid in Command Prompt.
 
-Open <http://127.0.0.1:8085/> for the landing page, then choose **Admin Portal** or **Customer Portal**. Sign in with one of the two demo roles above. The first start needs internet access to download Maven and project dependencies; it may take a few minutes. Stop the server with Ctrl+C.
+Open your local server address using the actual port shown in the startup log, then choose **Admin Portal** or **Customer Portal**. Sign in with one of the two demo roles above. The first start needs internet access to download Maven and project dependencies; it may take a few minutes. Stop the server with Ctrl+C.
 
-This project targets Java 21. If Java reports an AF_UNIX selector socket error caused by a long Windows temporary directory path, set its temp path to `C:\Windows\Temp` as shown above. The Java setting is independent: check `java -version` and use JDK 21. If your JDK 21 is installed elsewhere, change `JAVA_HOME` to that JDK's folder. If the same AF_UNIX error remains in a Codex-launched terminal, open a normal Windows Terminal or Command Prompt from the Start menu and run the commands there. If port 8085 is busy, change `--server.port=8085` to `--server.port=8082` and open port 8082 in your browser.
+This project targets Java 21. If Java reports an AF_UNIX selector socket error caused by a long Windows temporary directory path, set its temp path to `C:\Windows\Temp` as shown above. The Java setting is independent: check `java -version` and use JDK 21. If your JDK 21 is installed elsewhere, change `JAVA_HOME` to that JDK's folder. If the same AF_UNIX error remains in a Codex-launched terminal, open a normal Windows Terminal or Command Prompt from the Start menu and run the commands there. If port 8081 is busy, change `--server.port=8081` to `--server.port=8082` and open port 8082 in your browser.
 
 </details>
 
