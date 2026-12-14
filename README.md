@@ -15,37 +15,64 @@ After starting the application, use your local server address and the following 
 
 > This application uses simulated data for academic demonstration purposes. Run the application locally before accessing the routes above.
 
+## System Screenshots
+
+| Admin Dashboard | Customer Dashboard |
+|:---:|:---:|
+| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
+
+| Payout Management | Payout Tracking |
+|:---:|:---:|
+| ![Payout Management](docs/screenshots/payout-management.png) | ![Payout Tracking](docs/screenshots/payout-tracking.png) |
+
+| Transaction Management | Transaction History & Receipts |
+|:---:|:---:|
+| ![Transaction Management](docs/screenshots/transaction-management.png) | ![Transaction History & Receipts](docs/screenshots/transaction-history.png) |
+
+| Bank Account Management | Withdrawal Request |
+|:---:|:---:|
+| ![Bank Account Management](docs/screenshots/bank-accounts.png) | ![Withdrawal Request](docs/screenshots/withdrawal-request.png) |
+
 ## System Modules
 
 | No. | Module | Owner | Key Features |
 |:---:|---|---|---|
-| 1 | Wallet Management | Naws | Create, view, edit and deactivate wallets |
-| 2 | Wallet Balance Viewing | Naws | Current balance, available funds, reserved funds and status |
-| 3 | Payout Management | Wu Yuqi | Create, view, edit, cancel and update payout status |
-| 4 | Payout Tracking | Wu Yuqi | Payout details, progress timeline and status history |
-| 5 | Transaction Management | Nada | Record, manage, update and audit transactions |
-| 6 | Transaction Receipt Generation | Nada | Preview and download completed transaction receipts |
-| 7 | Bank Account Management | Shahtaj | Add, view, edit and remove saved accounts |
-| 8 | Withdrawal Request | Shahtaj | Submit, review, track and cancel withdrawals |
+| 1 | Wallet Management | [Nawseedah Malick](https://github.com/nawseedah) | Create, view, edit and deactivate wallets |
+| 2 | Wallet Balance Viewing | [Nawseedah Malick](https://github.com/nawseedah) | Current balance, available funds, reserved funds and status |
+| 3 | Payout Management | [Wu Yuqi](https://github.com/wuyuqi880) | Create, view, edit, cancel and update payout status |
+| 4 | Payout Tracking | [Wu Yuqi](https://github.com/wuyuqi880) | Payout details, progress timeline and status history |
+| 5 | Transaction Management | [Nada Mohammed Ibrahim Ali](https://github.com/nadd88) | Record, manage, update and audit transactions |
+| 6 | Transaction Receipt Generation | [Nada Mohammed Ibrahim Ali](https://github.com/nadd88) | Preview and download completed transaction receipts |
+| 7 | Bank Account Management | [Shahtaj Zimly Shiney](https://github.com/TAJzen) | Add, view, edit and remove saved accounts |
+| 8 | Withdrawal Request | [Shahtaj Zimly Shiney](https://github.com/TAJzen) | Submit, review, track and cancel withdrawals |
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Admin Portal] --> V[Spring MVC and Thymeleaf]
-    C[Customer Portal] --> V
-    V --> S[Demo Services and JavaScript]
-    S --> M[Shared in-memory wallets and linked transactions]
-    S --> L[Browser localStorage for payouts and legacy transactions]
-    S --> B[Banking demo state]
-    B --> M
+    A[Admin Portal] --> P[Presentation Layer]
+    C[Customer Portal] --> P
+    P[Thymeleaf, HTML, CSS and JavaScript] <-->|HTTP requests and responses| S[Spring Security and MVC Controllers]
+    S --> D[Wallet, Banking and Demo Integration Services]
+    D --> M[Shared in-memory wallet and linked transaction records]
+    D --> H[HTTP session sample data]
+    P <-->|Browser data| L[localStorage: payout and legacy transaction records]
 ```
+
+The browser handles interactive views and local demo records. Spring MVC renders Thymeleaf templates, while the Java services coordinate the shared simulated wallet balance and linked transactions.
 
 ## Integrated Demo Workflow
 
-1. Sign in as staff and create a payout for `CUS1001` (Alex Morgan). Update its status from Pending to Processing and Completed.
+1. Sign in as staff and create a payout using the sample values below. Update its status from Pending to Processing and Completed.
 2. Sign out and sign in as the customer in the same browser profile. Check **My Wallet Balance**, **Payouts**, and **Transactions** for the linked credit, tracking timeline and receipt.
 3. Request a withdrawal from a saved bank account. Verify that the amount is reserved, then cancel the request to release the funds.
+
+| Payout demo field | Value |
+|---|---|
+| Customer ID | `CUS1001` (Alex Morgan) |
+| Payout type | Cashback |
+| Amount | RM 350.00 |
+| Payment method | eMoney Wallet |
 
 | Example with fresh demo data | Current Balance | Available Funds | Reserved Funds |
 |---|---:|---:|---:|
@@ -67,7 +94,7 @@ flowchart TD
 
 ## Getting Started
 
-**Prerequisites:** Git, JDK 21 and internet access for the initial dependency download.
+**Prerequisites:** Git, JDK 21 and internet access for the initial dependency download and the jsPDF receipt library.
 
 ```bash
 git clone https://github.com/nadd88/EtiqaDigitalPayoutSystem-SCSE3203.git
@@ -92,35 +119,23 @@ The commands above use port 8081 as an example (the shell script default). Check
 <details>
 <summary>Windows setup and troubleshooting</summary>
 
-Windows PowerShell (from the project folder; keeps Maven downloads inside ignored `.build/`):
+If Java 21 is installed but the terminal uses a different version, set `JAVA_HOME` to your JDK 21 installation and add its `bin` directory to `PATH`.
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
-$env:TEMP = "C:\Windows\Temp"
-$env:TMP = "C:\Windows\Temp"
-$env:JAVA_TOOL_OPTIONS = "$env:JAVA_TOOL_OPTIONS -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
-$env:MAVEN_USER_HOME = "$PWD\.build\maven"
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
-```
-
-Command Prompt (`C:\...>` prompt) equivalent:
-
-```bat
-set "JAVA_HOME=C:\Program Files\Java\jdk-21"
-set "PATH=%JAVA_HOME%\bin;%PATH%"
-set "TEMP=C:\Windows\Temp"
-set "TMP=C:\Windows\Temp"
-set "JAVA_TOOL_OPTIONS=%JAVA_TOOL_OPTIONS% -Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
 java -version
-mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
 ```
 
-Use the PowerShell version only in a PowerShell terminal; `$env:...` commands are not valid in Command Prompt.
+Adjust the example installation path for your computer. If a Windows AF_UNIX selector error occurs because the temporary directory path is too long, use a shorter writable temporary directory:
 
-Open your local server address using the actual port shown in the startup log, then choose **Admin Portal** or **Customer Portal**. Sign in with one of the two demo roles above. The first start needs internet access to download Maven and project dependencies; it may take a few minutes. Stop the server with Ctrl+C.
+```powershell
+$env:TEMP = "C:\Windows\Temp"
+$env:TMP = $env:TEMP
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
+```
 
-This project targets Java 21. If Java reports an AF_UNIX selector socket error caused by a long Windows temporary directory path, set its temp path to `C:\Windows\Temp` as shown above. The Java setting is independent: check `java -version` and use JDK 21. If your JDK 21 is installed elsewhere, change `JAVA_HOME` to that JDK's folder. If the same AF_UNIX error remains in a Codex-launched terminal, open a normal Windows Terminal or Command Prompt from the Start menu and run the commands there. If port 8081 is busy, change `--server.port=8081` to `--server.port=8082` and open port 8082 in your browser.
+Then run the PowerShell launch command above.
 
 </details>
 
@@ -142,15 +157,13 @@ This project targets Java 21. If Java reports an AF_UNIX selector socket error c
 
 ## Source Code Guide
 
-| Area | Source |
+| Area | Main source files |
 |---|---|
-| Wallets and demo security | `src/main/java/com/example/demo/member1/`, `templates/wallets/` |
-| Payouts | `PayoutController.java`, `templates/payout/`, `static/js/admin-payouts.js`, `static/js/customer-payouts.js`, `static/js/payout-demo-store.js` |
-| Transactions and receipts | `AdminController.java`, `CustomerController.java`, `templates/transaction/`, `static/js/admin-transactions.js`, `static/js/customer-history.js`, `static/js/transaction-receipts.js` |
-| Banking and withdrawals | `src/main/java/com/example/demo/member4/`, `templates/banking/` |
-| Shared navigation and integration | `templates/fragments/sidebar.html`, `DemoIntegration.java`, `DemoIntegrationController.java`, `DemoPortalAdvice.java` |
-
-Paths starting with `static/` or `templates/` are relative to `src/main/resources/`; controller and integration classes are under `src/main/java/com/example/demo/`.
+| Wallets and demo security | [Java wallet module](src/main/java/com/example/demo/member1/), [Wallet views](src/main/resources/templates/wallets/) |
+| Payouts | [PayoutController](src/main/java/com/example/demo/PayoutController.java), [Payout views](src/main/resources/templates/payout/), [Admin payout JS](src/main/resources/static/js/admin-payouts.js), [Customer payout JS](src/main/resources/static/js/customer-payouts.js), [Shared payout store](src/main/resources/static/js/payout-demo-store.js) |
+| Transactions and receipts | [AdminController](src/main/java/com/example/demo/AdminController.java), [CustomerController](src/main/java/com/example/demo/CustomerController.java), [Transaction views](src/main/resources/templates/transaction/), [Receipt JS](src/main/resources/static/js/transaction-receipts.js) |
+| Bank accounts and withdrawals | [Java banking module](src/main/java/com/example/demo/member4/), [Banking views](src/main/resources/templates/banking/) |
+| Shared navigation and integration | [Sidebar](src/main/resources/templates/fragments/sidebar.html), [DemoIntegration](src/main/java/com/example/demo/DemoIntegration.java), [Integration controller](src/main/java/com/example/demo/DemoIntegrationController.java), [Portal model advice](src/main/java/com/example/demo/DemoPortalAdvice.java) |
 
 ## Testing
 
