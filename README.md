@@ -152,30 +152,6 @@ This project targets Java 21. If Java reports an AF_UNIX selector socket error c
 
 Paths starting with `static/` or `templates/` are relative to `src/main/resources/`; controller and integration classes are under `src/main/java/com/example/demo/`.
 
-<details>
-<summary>Additional wallet and banking demo notes</summary>
-
-## Member 1 wallet demo walkthrough
-
-1. Sign in as staff. Use the sidebar to move between **Wallet Management** and **Wallet Balance Overview**.
-2. In Module 1, search by wallet ID, customer or email; filter by Active/Inactive status. Create a wallet linked to `alex.morgan@example.test`; it starts Active with a zero sample balance. View its details and edit its customer information.
-3. Open Module 2 and show its read-only balance cards. For the seeded example, point out MYR 2,450.00 total, MYR 2,450.00 available, MYR 0.00 reserved, Active status and the balance breakdown.
-4. Return to Module 1, deactivate the created wallet, and show that the record remains with Inactive status.
-5. Sign out and sign in as the customer. The customer sidebar shows My Wallet Balance, and the customer sees only wallets linked to their email. Visiting `/wallets/new` is blocked by the server-side role check.
-6. In the editor, show `WalletController`, `WalletSecurityConfig`, `WalletDemoState`, and `templates/wallets/`. Explain that Spring Security checks each operation's role, the controller routes requests, and Thymeleaf renders separate staff and customer pages.
-
-Wallet records are fictional and shared in server memory; restarting the app resets them. Do not enter real customer details or describe the balance as connected to actual money.
-
-Tests, macOS / Linux:
-
-```sh
-MAVEN_USER_HOME="$PWD/.build/maven" sh mvnw -Dmaven.repo.local="$PWD/.build/repository" test
-```
-
-See also [Member 4 progress demo guide](docs/member4-progress-demo.md).
-
-</details>
-
 ## Testing
 
 Run `.\mvnw.cmd test` on Windows, or `sh mvnw test` on macOS / Linux.
