@@ -32,7 +32,7 @@ public class BankingDemoState {
         this.persistence = persistence;
         var saved = persistence == null ? null : persistence.load();
         if (saved == null) { seed(); flushPersistence(); }
-        else restore(saved);
+        else { restore(saved); flushPersistence(); }
     }
     private void seed() {
         accounts.put("bank-1", new BankAccount("bank-1", "Maybank", "Alex Morgan", "112233444821", "Everyday account", true));
@@ -45,13 +45,16 @@ public class BankingDemoState {
     public BigDecimal getAvailable() { return sharedWallet == null ? balance.subtract(getReserved()) : sharedWallet.primaryWallet().availableFunds(); }
     public BankAccount account(String id) { return accounts.get(id); }
     public WithdrawalRequest request(String id) { return requests.get(id); }
-    public boolean hasPending(String accountId) { return requests.values().stream().anyMatch(r -> r.accountId().equals(accountId) && r.isPending()); }
+    public List<WithdrawalRequest> history(String status, String accountId) {
+        if (persistence != null) return persistence.history(status, accountId);
+        return getRequests().stream().filter(r -> status.equals("All") || r.status().equals(status))
+            .filter(r -> accountId.isEmpty() || r.accountId().equals(accountId)).toList();
+    }
+    public boolean hasPending(String accountId) { if (persistence != null) return persistence.hasPending(accountId); return requests.values().stream().anyMatch(r -> r.accountId().equals(accountId) && r.isPending()); }
 
     public String validateAccount(String id, BankAccountForm form) {
-        if (!BANKS.contains(form.getBank())) return "Select a bank from the list.";
-        if (form.getHolder().isBlank() || form.getHolder().length() > 80) return "Enter an account holder name of 1–80 characters.";
-        if (!form.getNumber().matches("[0-9]{8,18}")) return "Enter an account number with 8–18 digits, without spaces. This is demo format validation.";
-        if (form.getNickname().length() > 35) return "Keep the nickname within 35 characters.";
+        var fields = BankAccountValidator.fieldErrors(form);
+        if (!fields.isEmpty()) return fields.values().iterator().next();
         if (accounts.values().stream().anyMatch(a -> !a.id().equals(id) && a.bank().equals(form.getBank()) && a.number().equals(form.getNumber()))) return "This bank account is already saved.";
         var original = accounts.get(id);
         if (original != null && hasPending(id) && (!original.bank().equals(form.getBank()) || !original.number().equals(form.getNumber()) || !original.holder().equals(form.getHolder()))) return "Bank details cannot change while a withdrawal is pending. You can still edit the nickname or default setting.";

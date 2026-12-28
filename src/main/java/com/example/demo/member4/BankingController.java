@@ -14,7 +14,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/banking")
 public class BankingController {
     private final com.example.demo.DemoIntegration integration;
-    public BankingController(com.example.demo.DemoIntegration integration) { this.integration = integration; }
+    private final BankAccountValidator validator;
+    public BankingController(com.example.demo.DemoIntegration integration, BankAccountValidator validator) {
+        this.integration = integration; this.validator = validator;
+    }
     private BankingDemoState state(HttpSession session) {
         var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) return integration.banking();
@@ -67,13 +70,17 @@ public class BankingController {
     }
     @PostMapping("/accounts/save")
     String saveAccount(@RequestParam(required=false) String id, @ModelAttribute("accountForm") BankAccountForm form,
-                       HttpSession session, Model model, RedirectAttributes flash) {
+                       org.springframework.validation.BindingResult binding, HttpSession session, Model model, RedirectAttributes flash) {
         var demo = state(session);
         synchronized (demo) {
             if (id != null) account(demo,id);
-            String error = demo.validateAccount(id,form);
-            if (error != null) {
-                model.addAttribute("error",error); model.addAttribute("editing",id != null); model.addAttribute("accountId",id);
+            validator.validate(form, binding);
+            if (!binding.hasErrors()) {
+                String error = demo.validateAccount(id, form);
+                if (error != null) binding.reject("accountRule", error);
+            }
+            if (binding.hasErrors()) {
+                model.addAttribute("error", "Please check the highlighted fields."); model.addAttribute("editing",id != null); model.addAttribute("accountId",id);
                 model.addAttribute("locked",id != null && demo.hasPending(id));
                 return "banking/account-form";
             }
@@ -143,12 +150,14 @@ public class BankingController {
         }
     }
     @GetMapping("/withdrawals")
-    String history(@RequestParam(defaultValue="All") String status, Model model, HttpSession session) {
+    String history(@RequestParam(defaultValue="All") String status,
+                   @RequestParam(defaultValue="") String accountId, Model model, HttpSession session) {
         if (!Set.of("All","Pending","Completed","Cancelled").contains(status)) status = "All";
         var demo = state(session);
         final String filter = status;
-        synchronized (demo) { model.addAttribute("requests",demo.getRequests().stream().filter(r -> filter.equals("All") || r.status().equals(filter)).toList()); }
+        synchronized (demo) { model.addAttribute("requests",demo.history(filter, accountId)); }
         model.addAttribute("statuses", new String[]{"All","Pending","Completed","Cancelled"});
+        model.addAttribute("accountFilter",accountId);
         model.addAttribute("filter",filter); model.addAttribute("section","history");
         return "banking/withdrawal-history";
     }

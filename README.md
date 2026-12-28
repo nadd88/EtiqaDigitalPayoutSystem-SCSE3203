@@ -167,3 +167,5 @@ Sign in as the sample customer to save bank accounts, withdrawal records and the
 JPA creates the tables automatically on first launch. A new database receives the existing fictional bank accounts once; deleting all accounts does not seed them again. Pending requests and their reserved funds survive restart; unfinished review forms do not. The reset button deliberately replaces the signed-in customer's saved banking sample records.
 
 See [Week 11 banking guide](docs/member4-week11.md) for the learning steps, database tables, SQL inspection and restart checklist. This storage is for one fictional classroom customer. Other members' complete wallet catalogues, payout history, browser records and production ownership/payment controls remain separate work.
+
+The [Member 4 course coverage map](docs/member4-course-coverage.md) links the supplied Weeks 1-11 topics to banking requirements, code and regression checks. It includes the later Week 11 relationship, JPQL and transaction worksheets.

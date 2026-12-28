@@ -26,6 +26,9 @@
                         A withdrawal is pending. Only the nickname and default setting can change until it is cancelled.
                     </div>
                     <form method="post" th:action="@{/banking/accounts/save}" th:object="${accountForm}">
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert error-alert" role="alert">
+                            <p th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+                        </div>
                         <input th:if="${editing}" type="hidden" name="id" th:value="${accountId}">
                         <label for="bank">
                             Bank name
@@ -40,6 +43,7 @@
                             <option th:each="bankName : ${banks}" th:value="${bankName}" th:text="${bankName}">
                             </option>
                         </select>
+                        <p class="field-error" th:if="${#fields.hasErrors('bank')}" th:errors="*{bank}" role="alert"></p>
                         <label for="holder">
                             Account holder name
                             <span aria-hidden="true">
@@ -47,6 +51,7 @@
                             </span>
                         </label>
                         <input id="holder" th:field="*{holder}" required maxlength="80" autocomplete="off">
+                        <p class="field-error" th:if="${#fields.hasErrors('holder')}" th:errors="*{holder}" role="alert"></p>
                         <label for="number">
                             Account number
                             <span aria-hidden="true">
@@ -54,6 +59,7 @@
                             </span>
                         </label>
                         <input id="number" th:field="*{number}" required pattern="[0-9]{8,18}" inputmode="numeric" maxlength="18" autocomplete="off" aria-describedby="number-help">
+                        <p class="field-error" th:if="${#fields.hasErrors('number')}" th:errors="*{number}" role="alert"></p>
                         <small id="number-help">
                             8–18 digits, without spaces. This is demo format validation.
                         </small>
@@ -64,10 +70,12 @@
                             </span>
                         </label>
                         <input id="nickname" th:field="*{nickname}" maxlength="35" placeholder="e.g. Savings">
+                        <p class="field-error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}" role="alert"></p>
                         <label class="checkbox-label">
                             <input type="checkbox" th:field="*{defaultAccount}">
                             Use as my default payout account
                         </label>
+                        <p class="field-error" th:if="${#fields.hasErrors('defaultAccount')}" th:errors="*{defaultAccount}" role="alert"></p>
                         <div class="form-actions">
                             <a class="button secondary-button" th:href="@{/banking/accounts}">
                                 Cancel

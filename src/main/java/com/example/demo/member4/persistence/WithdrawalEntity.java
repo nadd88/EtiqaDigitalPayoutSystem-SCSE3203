@@ -8,7 +8,11 @@ import java.time.LocalDateTime;
 @Table(name="withdrawal_requests")
 public class WithdrawalEntity {
     @Id private String id;
+    // Historical ID remains even if a saved payout destination is removed.
     private String accountId;
+    @ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="linked_account_id")
+    private BankAccountEntity linkedAccount;
     private String bank;
     private String holder;
     private String maskedNumber;
@@ -26,6 +30,8 @@ public class WithdrawalEntity {
         this.status = status;
         this.submittedAt = submittedAt;
     }
+    public void setLinkedAccount(BankAccountEntity account) { this.linkedAccount = account; }
+    public BankAccountEntity getLinkedAccount() { return linkedAccount; }
     public String getId() { return id; }
     public String getAccountId() { return accountId; }
     public String getBank() { return bank; }

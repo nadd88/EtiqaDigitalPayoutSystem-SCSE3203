@@ -67,6 +67,7 @@
                     This account has a pending withdrawal. Removal and changes to bank details are blocked.
                 </div>
                 <div class="form-actions">
+                    <a class="button secondary-button" th:href="@{/banking/withdrawals(accountId=${account.id})}">View account withdrawals</a>
                     <a class="button secondary-button" th:href="@{/banking/accounts/{id}/edit(id=${account.id})}">
                         Edit account
                     </a>

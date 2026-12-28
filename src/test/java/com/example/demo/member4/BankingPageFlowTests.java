@@ -67,6 +67,8 @@ class BankingPageFlowTests {
         page(success,"Demo request submitted");
         String request = success.replace("/success","");
         page("/banking/withdrawals","2,200.00"); page(request,"funds reserved");
+        page("/banking/withdrawals?status=Pending&accountId=bank-1", "WD-1002");
+        page("/banking/withdrawals?status=Pending&accountId=bank-2", "No requests in this view");
         if (integrated) {
             page("/wallets/balance", "2,200.00");
             page("/transactions/customer", "2,200.00");
@@ -85,6 +87,17 @@ class BankingPageFlowTests {
         assertEquals("/banking/withdrawals/new",location(post("/banking/withdrawals/submit",Map.of("token",token))));
         page("/banking/withdrawals?status=Pending","No requests in this view");
     }
+    @Test void accountBindingAndFieldErrorsRedisplayTheFormWithoutSaving() throws Exception {
+        var response = post("/banking/accounts/save", Map.of("bank", "", "holder", "", "number", "abc", "nickname", "x".repeat(36), "defaultAccount", "invalid"));
+        assertEquals(200, response.statusCode());
+        for (String message : java.util.List.of("Select a bank from the list.", "Enter an account holder name", "Enter an account number", "Keep the nickname", "Choose a valid default account option."))
+            assertTrue(response.body().contains(message), response.body());
+        var duplicate = post("/banking/accounts/save", Map.of("bank", "Maybank", "holder", "Alex Morgan", "number", "112233444821", "nickname", "Duplicate"));
+        assertEquals(200, duplicate.statusCode());
+        assertTrue(duplicate.body().contains("This bank account is already saved."));
+        assertFalse(page("/banking/accounts", "Maybank").contains("Duplicate"));
+    }
+
     @Test void sessionsAreIsolatedAndEmptyStatesStayNavigable() throws Exception {
         page("/banking/accounts","Maybank");
         post("/banking/accounts/bank-1/remove",Map.of()); post("/banking/accounts/bank-2/remove",Map.of());

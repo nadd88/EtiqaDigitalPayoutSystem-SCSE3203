@@ -57,4 +57,8 @@ Tests: `MAVEN_USER_HOME="$PWD/.build/maven" sh mvnw -Dmaven.repo.local="$PWD/.bu
 - General customer ownership, separate per-browser review state, durable review tokens and a shared atomic wallet ledger across all modules. Current sign-in uses the existing fixed classroom customer and demo roles.
 - Database migrations and production concurrency/reconciliation. Run only one app process against this local database.
 
+## Full course-material review
+
+The subsequent review of the original Week 11 lecture and three supplementary worksheets confirmed that relationships, JPQL and rollback also belong to the supplied material. These are now implemented; see [course coverage through Week 11](member4-course-coverage.md) for the source/topic map, linked account history, field errors, JDBC comparison and failure tests.
+
 Stop at these Week 11 learning concepts before taking on external banking integration.

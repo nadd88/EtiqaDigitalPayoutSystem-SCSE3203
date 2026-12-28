@@ -25,18 +25,34 @@ public class BankingPersistenceService {
             .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt())).toList();
         return new BankingDemoState.Snapshot(banks, withdrawals, saved.getNextReference(), saved.getWalletBalance(), saved.getReserved());
     }
+    @Transactional(readOnly=true)
+    public boolean hasPending(String accountId) {
+        return requests.existsByLinkedAccount_IdAndStatus(accountId, "Pending");
+    }
+    @Transactional(readOnly=true)
+    public List<WithdrawalRequest> history(String status, String accountId) {
+        return requests.findHistory(status, accountId).stream()
+            .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt())).toList();
+    }
     @Transactional
     public void save(BankingDemoState.Snapshot snapshot) {
         // Reconcile deletions as well as inserts/updates. All three tables commit together.
         var ids = snapshot.accounts().stream().map(BankAccount::id).toList();
-        accounts.deleteAllById(accounts.findAll().stream().map(BankAccountEntity::getId).filter(id -> !ids.contains(id)).toList());
+        var linkedAccounts = new java.util.HashMap<String, BankAccountEntity>();
         for (int i=0; i<snapshot.accounts().size(); i++) {
             var a = snapshot.accounts().get(i);
-            accounts.save(new BankAccountEntity(a.id(), a.bank(), a.holder(), a.number(), a.nickname(), a.defaultAccount(), i));
+            linkedAccounts.put(a.id(), accounts.save(new BankAccountEntity(a.id(), a.bank(), a.holder(), a.number(), a.nickname(), a.defaultAccount(), i)));
         }
         var requestIds = snapshot.requests().stream().map(WithdrawalRequest::id).toList();
         requests.deleteAllById(requests.findAll().stream().map(WithdrawalEntity::getId).filter(id -> !requestIds.contains(id)).toList());
-        requests.saveAll(snapshot.requests().stream().map(r -> new WithdrawalEntity(r.id(), r.accountId(), r.bank(), r.holder(), r.maskedNumber(), r.amount(), r.status(), r.submittedAt())).toList());
+        requests.saveAll(snapshot.requests().stream().map(r -> {
+            var row = new WithdrawalEntity(r.id(), r.accountId(), r.bank(), r.holder(), r.maskedNumber(), r.amount(), r.status(), r.submittedAt());
+            row.setLinkedAccount(linkedAccounts.get(r.accountId()));
+            return row;
+        }).toList());
+        // Detach historical links before deleting accounts. No cascade deletes history.
+        requests.flush();
+        accounts.deleteAllById(accounts.findAll().stream().map(BankAccountEntity::getId).filter(id -> !ids.contains(id)).toList());
         metadata.save(new BankingMetadataEntity("alex-demo", snapshot.nextReference(), snapshot.walletBalance(), snapshot.reserved()));
     }
 }

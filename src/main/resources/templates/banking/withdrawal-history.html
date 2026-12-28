@@ -41,8 +41,9 @@
                     </strong>
                 </div>
             </div>
+            <p th:if="${!#strings.isEmpty(accountFilter)}">Showing requests for the selected account. <a th:href="@{/banking/withdrawals}">Show all accounts</a></p>
             <nav class="status-filters" aria-label="Filter requests by status">
-                <a th:each="status : ${statuses}" th:href="@{/banking/withdrawals(status=${status})}" th:classappend="${filter == status} ? 'selected'" th:attr="aria-current=${filter == status} ? 'page' : null" th:text="${status}">
+                <a th:each="status : ${statuses}" th:href="@{/banking/withdrawals(status=${status},accountId=${accountFilter})}" th:classappend="${filter == status} ? 'selected'" th:attr="aria-current=${filter == status} ? 'page' : null" th:text="${status}">
                 </a>
             </nav>
             <div th:if="${requests.isEmpty()}" class="empty-state">

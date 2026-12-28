@@ -656,3 +656,5 @@
         line-height:1.5
     }
 }
+
+.field-error { color: #ad3030; font-size: 12px; margin: 4px 0 10px; }
