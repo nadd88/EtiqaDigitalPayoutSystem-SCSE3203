@@ -6,20 +6,11 @@
     <title>Manage Transactions | Etiqa eMoney</title>
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/receipt.css}">
 </head>
 <body>
 <div class="dashboard-container">
-    <aside class="sidebar admin-sidebar">
-        <div class="logo">eTiQa<span class="logo-smile"></span><small>eMoney</small></div>
-        <p class="menu-heading">ADMIN MENU</p>
-        <nav>
-            <a th:href="@{/transactions/admin}" class="nav-link">Dashboard</a>
-            <a th:href="@{/transactions/admin/manage}" class="nav-link active" aria-current="page">Transactions</a>
-            <a th:href="@{/transactions/admin/record}" class="nav-link">Record Transaction</a>
-            <a th:href="@{/transactions/admin/audit}" class="nav-link">Audit History</a>
-        </nav>
-        <div class="sidebar-bottom"><a th:href="@{/}" class="nav-link back-home-button">Back To Home</a></div>
-    </aside>
+    <aside th:replace="~{fragments/sidebar :: admin('transactions')}"></aside>
 
     <main class="main-content admin-main">
         <header class="topbar">
@@ -162,6 +153,10 @@
     </form>
 </dialog>
 
+<div th:replace="~{fragments/receipt-preview :: receiptPreview}"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
+<script th:src="@{/js/transaction-receipts.js}" defer></script>
+<script th:inline="javascript">window.etiqaIntegratedTransactions = /*[[${integratedTransactions}]]*/ [];</script>
 <script th:src="@{/js/admin-transactions.js}" defer></script>
 </body>
 </html>

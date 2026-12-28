@@ -104,6 +104,15 @@ if (searchInput && statusFilter && transactionTable && noResults) {
     }
 
     transactionTable.addEventListener("click", event => {
+        const receiptButton = event.target.closest("[data-preview-receipt]");
+        if (receiptButton) {
+            const row = receiptButton.closest("tr");
+            if (row && row.dataset.status === "completed") {
+                window.EtiqaTransactionReceipts.openFromRow(row, receiptButton);
+            }
+            return;
+        }
+
         const button = event.target.closest("[data-view-transaction]");
         if (button) {
             openTransactionDetails(button.closest("tr"), button);

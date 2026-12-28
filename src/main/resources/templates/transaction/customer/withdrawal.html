@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Request Withdrawal | Etiqa eMoney</title>
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-    <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
 </head>
 <body>
 <div class="dashboard-container">
-    <aside th:replace="~{fragments/customer-sidebar :: sidebar('withdraw')}"></aside>
+    <aside th:replace="~{fragments/sidebar :: customer('withdrawal-request')}"></aside>
 
     <main class="main-content">
         <header class="topbar">

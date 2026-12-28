@@ -1,68 +1,160 @@
-# Etiqa Digital Payout System — SCSE 3203
+# Etiqa Digital Payout System
 
-Spring MVC / Spring Boot 4.2.0, Thymeleaf and Java 21. This branch adds Member 4's Phase 1 views to the existing transaction application.
+**SCSE3203 – Special Topics | Phase 1: Progress Demo**
 
-## Run the progress demo
+An eMoney wallet and digital payout management prototype built with Spring Boot, Spring MVC and Thymeleaf. The system integrates eight modules across administrator and customer portals, covering wallets, payouts, transactions, receipts, bank accounts and withdrawals.
 
-Requires JDK 21+ and internet access on the first run. Maven is downloaded by the included wrapper; a separate Maven installation is unnecessary.
+## Demo Accounts
 
-macOS / Linux:
+| Portal | Username / Email | Password |
+|---|---|---|
+| Administrator / Staff | `staff` | `EtiqaStaff123!` |
+| Customer | `alex.morgan@example.test` | `EtiqaCustomer123!` |
 
-```sh
-sh scripts/run-demo.sh
+After starting the application, use your local server address and the following routes: **Homepage** (`/`), **Admin Login** (`/login/admin`), or **Customer Login** (`/login/customer`). The port depends on your own run configuration.
+
+> This application uses simulated data for academic demonstration purposes. Run the application locally before accessing the routes above.
+
+## System Screenshots
+
+| Admin Dashboard | Customer Dashboard |
+|:---:|:---:|
+| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
+
+## System Modules
+
+| No. | Module | Owner | Key Features |
+|:---:|---|---|---|
+| 1 | Wallet Management | [Nawseedah Malick](https://github.com/nawseedah) | Create, view, edit and deactivate wallets |
+| 2 | Wallet Balance Viewing | [Nawseedah Malick](https://github.com/nawseedah) | Current balance, available funds, reserved funds and status |
+| 3 | Payout Management | [Wu Yuqi](https://github.com/wuyuqi880) | Create, view, edit, cancel and update payout status |
+| 4 | Payout Tracking | [Wu Yuqi](https://github.com/wuyuqi880) | Payout details, progress timeline and status history |
+| 5 | Transaction Management | [Nada Mohammed Ibrahim Ali](https://github.com/nadd88) | Record, manage, update and audit transactions |
+| 6 | Transaction Receipt Generation | [Nada Mohammed Ibrahim Ali](https://github.com/nadd88) | Preview and download completed transaction receipts |
+| 7 | Bank Account Management | [Shahtaj Zimly Shiney](https://github.com/TAJzen) | Add, view, edit and remove saved accounts |
+| 8 | Withdrawal Request | [Shahtaj Zimly Shiney](https://github.com/TAJzen) | Submit, review, track and cancel withdrawals |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Admin Portal] --> P[Presentation Layer]
+    C[Customer Portal] --> P
+    P[Thymeleaf, HTML, CSS and JavaScript] <-->|HTTP requests and responses| S[Spring Security and MVC Controllers]
+    S --> D[Wallet, Banking and Demo Integration Services]
+    D --> M[Shared in-memory wallet and linked transaction records]
+    D --> H[HTTP session sample data]
+    P <-->|Browser data| L[localStorage: payout and legacy transaction records]
 ```
 
-Open <http://127.0.0.1:8081/> and choose **Customer Portal → Bank accounts**. Direct module entry: <http://127.0.0.1:8081/banking/accounts>.
+The browser handles interactive views and local demo records. Spring MVC renders Thymeleaf templates, while the Java services coordinate the shared simulated wallet balance and linked transactions.
 
-If 8081 is occupied, use `PORT=8082 sh scripts/run-demo.sh`. Stop with Ctrl+C. The script keeps Maven downloads in ignored `.build/` inside the project.
+## Integrated Demo Workflow
 
-Windows PowerShell (standard Maven cache):
+1. Sign in as staff and create a payout using the sample values below. Update its status from Pending to Processing and Completed.
+2. Sign out and sign in as the customer in the same browser profile. Check **My Wallet Balance**, **Payouts**, and **Transactions** for the linked credit, tracking timeline and receipt.
+3. Request a withdrawal from a saved bank account. Verify that the amount is reserved, then cancel the request to release the funds.
+
+| Payout demo field | Value |
+|---|---|
+| Customer ID | `CUS1001` (Alex Morgan) |
+| Payout type | Cashback |
+| Amount | RM 350.00 |
+| Payment method | eMoney Wallet |
+
+| Example with fresh demo data | Current Balance | Available Funds | Reserved Funds |
+|---|---:|---:|---:|
+| Initial wallet | RM 2,450.00 | RM 2,450.00 | RM 0.00 |
+| Complete RM 350 payout | RM 2,800.00 | RM 2,800.00 | RM 0.00 |
+| Request RM 250 withdrawal | RM 2,800.00 | RM 2,550.00 | RM 250.00 |
+| Cancel withdrawal | RM 2,800.00 | RM 2,800.00 | RM 0.00 |
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot 4.2.0, Spring MVC |
+| Frontend | Thymeleaf, HTML, CSS, JavaScript |
+| Demo authentication | Spring Security |
+| Demo storage | Java in-memory state, HTTP session, localStorage |
+| Build and testing | Maven Wrapper, JUnit |
+| Receipts | jsPDF |
+
+## Getting Started
+
+**Prerequisites:** Git, JDK 21 and internet access for the initial dependency download and the jsPDF receipt library.
+
+```bash
+git clone https://github.com/nadd88/EtiqaDigitalPayoutSystem-SCSE3203.git
+cd EtiqaDigitalPayoutSystem-SCSE3203
+```
+
+**Windows (PowerShell)**
 
 ```powershell
+java -version
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081 --server.address=127.0.0.1"
 ```
 
-Tests, macOS / Linux:
+**macOS / Linux**
 
-```sh
-MAVEN_USER_HOME="$PWD/.build/maven" sh mvnw -Dmaven.repo.local="$PWD/.build/repository" test
+```bash
+sh scripts/run-demo.sh
 ```
 
-## Module ownership and routes
+The commands above use port 8081 as an example (the shell script default). Check the Spring Boot startup log for your actual port and open the corresponding local address, such as `http://127.0.0.1:8081/`. Use the accounts above. Stop the application with `Ctrl+C`. If the port is occupied, choose any available port in the launch command (or set PORT for the shell script) and use that port in your browser.
 
-| Area | Entry | Scope in this checkout |
-|---|---|---|
-| Shared landing page | `/` | Existing customer/admin entry points |
-| Member 3 transactions | `/transactions/customer`, `/transactions/admin` | Existing transaction views and scripts |
-| Member 4 / Module 7 | `/banking/accounts` | List, add, details, edit, remove/blocked-removal views |
-| Member 4 / Module 8 | `/banking/withdrawals/new` | Details, review, confirmation, history, request details, cancellation |
+<details>
+<summary>Windows setup and troubleshooting</summary>
 
-The existing `/transactions/customer/withdrawal` link redirects into the Member 4 withdrawal flow. Other transaction features remain in their own namespace. The earlier single-page withdrawal template/script are retained as legacy files for reference, but are no longer served by that route.
+If Java 21 is installed but the terminal uses a different version, set `JAVA_HOME` to your JDK 21 installation and add its `bin` directory to `PATH`.
 
-Wallet and payout modules are not implemented by this Member 4 change. Other members still need to provide their assigned views for a complete eight-module team demo.
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+```
 
-## Phase 1 boundaries
+Adjust the example installation path for your computer. If a Windows AF_UNIX selector error occurs because the temporary directory path is too long, use a shorter writable temporary directory:
 
-The project briefing requires complete JSP/Thymeleaf views, clear layout/navigation, individual ownership and integration into one team application. The supplied rubric explicitly says backend functionality is not required for this phase.
+```powershell
+$env:TEMP = "C:\Windows\Temp"
+$env:TMP = $env:TEMP
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp"
+```
 
-Member 4's controller supplies fictional per-session data so navigation and form results can be demonstrated coherently. It is **not a database or an authentication system**. Restarting the app or losing the session resets these records. The reset button affects only this browser session's Member 4 demo. No real money is moved, ownership verified, or email/OTP sent.
+Then run the PowerShell launch command above.
 
-The existing dashboard and transaction module still have their own sample data. Member 4 starts from the same RM2,450 figure, but changes do not synchronize with their static dashboard/history. Shared wallet/transaction integration belongs to Phase 2. Do not describe the current app as production-secure or financially integrated.
+</details>
 
-## Code map
+## Application Routes
 
-- `src/main/java/com/example/demo/member4/BankingController.java` — request mapping, model attributes and redirects.
-- `src/main/java/com/example/demo/member4/BankingDemoState.java` — session-only sample state and validation used by the views.
-- `src/main/java/com/example/demo/member4/BankAccountForm.java` — explicit form binding.
-- `src/main/java/com/example/demo/member4/BankAccount.java` — saved demo bank details and masked display.
-- `src/main/java/com/example/demo/member4/WithdrawalRequest.java` — request/history snapshots.
-- `src/main/resources/templates/banking/layout.html` — reusable Thymeleaf customer shell.
-- `src/main/resources/templates/banking/*.html` — individual views.
-- `src/main/resources/static/css/banking.css` — scoped, compact styling over the team's `customer.css`.
-- `docs/member4-progress-demo.md` — walkthrough, route checklist, code explanation and remaining work.
+| Area | Route |
+|---|---|
+| Homepage | `/` |
+| Admin Login / Customer Login | `/login/admin`, `/login/customer` |
+| Admin Dashboard / Customer Dashboard | `/transactions/admin`, `/transactions/customer` |
+| Wallet Management | `/wallets` |
+| Wallet Balance | `/wallets/balance` |
+| Payout Management / Record Payout | `/payouts/admin`, `/payouts/admin/record` |
+| Payout Tracking | `/payouts/customer` |
+| Transaction Management | `/transactions/admin/manage` |
+| Transaction History and Receipts | `/transactions/customer/history` |
+| Bank Accounts | `/banking/accounts` |
+| Withdrawal Request / History | `/banking/withdrawals/new`, `/banking/withdrawals` |
 
-## Validation
+## Source Code Guide
 
-The tests render actual Thymeleaf pages through embedded Tomcat and exercise the complete Member 4 form journey using separate HTTP sessions. Unit tests cover reservation/cancellation, duplicate account prevention, default reassignment, invalid amounts, pending-account protection and stale submissions. The original application-context test remains included.
+| Area | Main source files |
+|---|---|
+| Wallets and demo security | [Java wallet module](src/main/java/com/example/demo/member1/), [Wallet views](src/main/resources/templates/wallets/) |
+| Payouts | [PayoutController](src/main/java/com/example/demo/PayoutController.java), [Payout views](src/main/resources/templates/payout/), [Admin payout JS](src/main/resources/static/js/admin-payouts.js), [Customer payout JS](src/main/resources/static/js/customer-payouts.js), [Shared payout store](src/main/resources/static/js/payout-demo-store.js) |
+| Transactions and receipts | [AdminController](src/main/java/com/example/demo/AdminController.java), [CustomerController](src/main/java/com/example/demo/CustomerController.java), [Transaction views](src/main/resources/templates/transaction/), [Receipt JS](src/main/resources/static/js/transaction-receipts.js) |
+| Bank accounts and withdrawals | [Java banking module](src/main/java/com/example/demo/member4/), [Banking views](src/main/resources/templates/banking/) |
+| Shared navigation and integration | [Sidebar](src/main/resources/templates/fragments/sidebar.html), [DemoIntegration](src/main/java/com/example/demo/DemoIntegration.java), [Integration controller](src/main/java/com/example/demo/DemoIntegrationController.java), [Portal model advice](src/main/java/com/example/demo/DemoPortalAdvice.java) |
 
-Before the assessed demo, review the code, run the checklist, and be ready to explain the modules and implementation decisions independently.
+## Testing
+
+Run `.\mvnw.cmd test` on Windows, or `sh mvnw test` on macOS / Linux.
+
+The integrated Phase 1 version passed 18 Java tests and separate browser regression checks for Payout Management (24) and Payout Tracking (18). These checks cover navigation, form handling, shared demo credit and reservations, and payout status updates.

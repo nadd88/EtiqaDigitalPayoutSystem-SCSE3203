@@ -8,14 +8,13 @@
         </title>
         <link rel="stylesheet" th:href="@{/css/customer.css}">
         <link rel="stylesheet" th:href="@{/css/banking.css}">
-        <link rel="stylesheet" th:href="@{/css/customer-sidebar.css}">
     </head>
     <body class="member4">
         <a class="skip-link" href="#main">
             Skip to content
         </a>
         <div class="dashboard-container">
-            <aside th:replace="~{fragments/customer-sidebar :: sidebar(${section})}"></aside>
+            <aside th:replace="~{fragments/sidebar :: customer(${section == 'accounts' ? 'accounts' : (section == 'withdraw' ? 'withdrawal-request' : (section == 'history' ? 'banking-history' : ''))})}"></aside>
             <main class="main-content" id="main">
                 <header class="topbar">
                     <div>
@@ -29,9 +28,7 @@
                         </p>
                     </div>
                     <div class="profile">
-                        <span class="phase-label">
-                            Progress demo
-                        </span>
+
                         <div class="avatar">
                             A
                         </div>
@@ -51,7 +48,7 @@
                             Sample data only
                         </b>
                         <span>
-                            Session-only views · No bank connection or real transfer
+                            Sample data · Sign in to connect to the shared demo wallet. No real transfer.
                         </span>
                     </div>
                     <div th:if="${notice}" class="alert success-alert" role="status" th:text="${notice}">
@@ -62,7 +59,7 @@
                     </div>
                     <footer class="module-footer">
                         <span>
-                            Etiqa eMoney · Member 4
+                            Etiqa eMoney
                         </span>
                         <form method="post" th:action="@{/banking/demo/reset}">
                             <button class="text-button" type="submit">

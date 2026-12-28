@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in | Etiqa eMoney</title><link rel="stylesheet" th:href="@{/css/customer.css}"><link rel="stylesheet" th:href="@{/css/banking.css}"><link rel="stylesheet" th:href="@{/css/wallets.css}"></head>
+<body class="wallet-login-page"><main class="login-card"><a class="logo login-logo" th:href="@{/}">eTiQa <span class="logo-smile"></span><small>eMoney</small></a>
+    <p class="eyebrow">MODULES 1–2 · WALLET PORTAL</p><h1>Sign in to eMoney</h1><p class="login-intro">Choose the demo account that matches the part you want to present.</p>
+    <div class="alert error-alert" th:if="${param.error}" role="alert">That username or password was not recognized.</div><div class="alert success-alert" th:if="${param.logout}" role="status">You have signed out.</div>
+    <form method="post" th:action="@{/wallets/login}" class="form-panel login-form"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required autofocus><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="primary-button" type="submit">Sign in</button></form>
+    <div class="demo-credentials"><h2>Presentation demo accounts</h2><p><b>Staff:</b> <code>staff</code> / <code>EtiqaStaff123!</code></p><p><b>Customer:</b> <code>alex.morgan@example.test</code> / <code>EtiqaCustomer123!</code></p><small>Demo accounts only. Do not reuse these credentials outside this sample application.</small></div>
+</main></body></html>

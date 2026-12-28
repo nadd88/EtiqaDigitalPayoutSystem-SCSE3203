@@ -18,17 +18,23 @@ public class BankingDemoState {
     private final Map<String, BankAccount> accounts = new LinkedHashMap<>();
     private final Map<String, WithdrawalRequest> requests = new LinkedHashMap<>();
     private final BigDecimal balance = new BigDecimal("2450.00");
+    private final com.example.demo.member1.WalletDemoState sharedWallet;
     private Review review;
     private int nextReference = 1002;
-    public BankingDemoState() {
+    public BankingDemoState() { this(null); }
+    public BankingDemoState(com.example.demo.member1.WalletDemoState sharedWallet) {
+        this.sharedWallet = sharedWallet;
+        seed();
+    }
+    private void seed() {
         accounts.put("bank-1", new BankAccount("bank-1", "Maybank", "Alex Morgan", "112233444821", "Everyday account", true));
         accounts.put("bank-2", new BankAccount("bank-2", "CIMB Bank", "Alex Morgan", "8001230934", "Savings", false));
         requests.put("WD-1001", new WithdrawalRequest("WD-1001", "bank-1", "Maybank", "Alex Morgan", "•••• 4821", new BigDecimal("100.00"), "Completed", LocalDateTime.of(2026,12,3,10,30)));
     }
     public List<BankAccount> getAccounts() { return List.copyOf(accounts.values()); }
     public List<WithdrawalRequest> getRequests() { return new ArrayList<>(requests.values()).reversed(); }
-    public BigDecimal getReserved() { return requests.values().stream().filter(WithdrawalRequest::isPending).map(WithdrawalRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add); }
-    public BigDecimal getAvailable() { return balance.subtract(getReserved()); }
+    public BigDecimal getReserved() { if(sharedWallet != null) return sharedWallet.primaryWallet().reservedFunds(); return requests.values().stream().filter(WithdrawalRequest::isPending).map(WithdrawalRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add); }
+    public BigDecimal getAvailable() { return sharedWallet == null ? balance.subtract(getReserved()) : sharedWallet.primaryWallet().availableFunds(); }
     public BankAccount account(String id) { return accounts.get(id); }
     public WithdrawalRequest request(String id) { return requests.get(id); }
     public boolean hasPending(String accountId) { return requests.values().stream().anyMatch(r -> r.accountId().equals(accountId) && r.isPending()); }
@@ -69,6 +75,7 @@ public class BankingDemoState {
         if (amountText == null || !amountText.matches("[0-9]{1,9}(\\.[0-9]{1,2})?")) return "Enter a positive amount with up to two decimal places.";
         var amount = new BigDecimal(amountText);
         if (amount.signum() <= 0) return "The amount must be greater than zero.";
+        if (sharedWallet != null && !sharedWallet.canReserveSample(amount)) return "Insufficient available sample wallet balance or wallet is inactive.";
         if (amount.compareTo(getAvailable()) > 0) return "This amount exceeds your available sample balance. Enter a smaller amount.";
         return null;
     }
@@ -85,6 +92,7 @@ public class BankingDemoState {
         String error = validateWithdrawal(current.account().id(),current.amount().toPlainString());
         if (error != null) throw new IllegalArgumentException(error);
         var request = new WithdrawalRequest("WD-" + nextReference++,current.account().id(),current.account().bank(),current.account().holder(),current.account().getMaskedNumber(),current.amount(),"Pending",LocalDateTime.now());
+        if (sharedWallet != null) sharedWallet.reserveSample(request.amount());
         requests.put(request.id(),request);
         review = null;
         return request;
@@ -92,8 +100,16 @@ public class BankingDemoState {
     public boolean cancel(String id) {
         var request = requests.get(id);
         if (request == null || !request.isPending()) return false;
+        if (sharedWallet != null) sharedWallet.releaseSample(request.amount());
         requests.put(id,request.cancel());
         return true;
+    }
+    public void resetSample() {
+        if (sharedWallet != null) {
+            BigDecimal reserved = requests.values().stream().filter(WithdrawalRequest::isPending).map(WithdrawalRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (reserved.signum() > 0) sharedWallet.releaseSample(reserved);
+        }
+        accounts.clear(); requests.clear(); review = null; nextReference = 1002; seed();
     }
     public record Review(String token, BankAccount account, BigDecimal amount) {
         public String getToken() { return token; }
