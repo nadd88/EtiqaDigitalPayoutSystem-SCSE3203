@@ -35,6 +35,15 @@ public class WalletDemoState {
         return null;
     }
 
+    /** Restore only the primary classroom wallet's persisted banking balance on startup. */
+    public synchronized void restoreBankingSample(BigDecimal balance, BigDecimal reserved) {
+        if (balance.signum() < 0 || reserved.signum() < 0 || reserved.compareTo(balance) > 0)
+            throw new IllegalArgumentException("Invalid saved demo balance.");
+        Wallet w = primaryWallet();
+        wallets.put(w.id(), new Wallet(w.id(), w.customerName(), w.email(), w.currency(), balance,
+                reserved, w.status(), java.time.LocalDate.now()));
+    }
+
     // Classroom-only shared balances. No external payment or banking connection.
     public synchronized Wallet primaryWallet() { return wallets.get("EMW-2048"); }
     public synchronized Wallet linkedWallet(String customerId) {

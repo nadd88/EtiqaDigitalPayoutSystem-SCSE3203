@@ -47,9 +47,7 @@
                         <b>
                             Sample data only
                         </b>
-                        <span>
-                            Sample data · Sign in to connect to the shared demo wallet. No real transfer.
-                        </span>
+                        <span th:text="${demo.persistent} ? 'Saved locally in the classroom database · No bank connection or real transfer.' : 'Session-only sample data · Sign in to save your banking records locally.'">Sample data only</span>
                     </div>
                     <div th:if="${notice}" class="alert success-alert" role="status" th:text="${notice}">
                     </div>

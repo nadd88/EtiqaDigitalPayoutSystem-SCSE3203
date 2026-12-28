@@ -14,9 +14,13 @@ public class DemoIntegration {
     private final WalletDemoState wallets;
     private final BankingDemoState banking;
     private final Map<String, Entry> payouts = new LinkedHashMap<>();
-    public DemoIntegration(WalletDemoState wallets) {
+    public DemoIntegration(WalletDemoState wallets) { this(wallets, null, false); }
+    @org.springframework.beans.factory.annotation.Autowired
+    public DemoIntegration(WalletDemoState wallets,
+            com.example.demo.member4.persistence.BankingPersistenceService persistence,
+            @org.springframework.beans.factory.annotation.Value("${etiqa.banking.persistence-enabled:true}") boolean enabled) {
         this.wallets = wallets;
-        this.banking = new BankingDemoState(wallets);
+        this.banking = new BankingDemoState(wallets, enabled ? persistence : null);
     }
     public BankingDemoState banking() { return banking; }
     public record Event(String status, String at, String remark) {}
@@ -38,6 +42,7 @@ public class DemoIntegration {
         int index = 2;
         while(payouts.values().stream().map(Entry::id).toList().contains(id)) id = base + "-" + index++;
         wallets.creditSample(customerId, amount);
+        banking.flushPersistence();
         var now = LocalDateTime.now();
         Entry result = entry(id, customerId, "payout", amount, "completed", "Simulated wallet credit from " + payoutId, now);
         payouts.put(reference, result);

@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Session-only demonstration data. No database, bank API or authentication is claimed.
- * Controllers synchronize on this object to keep demo mutations atomic within a session.
- * Replace this boundary with persistent services during Phase 2.
+ * Classroom banking rules. Signed-in demo data is stored through the Week 11 JPA service.
+ * Guest journeys stay session-only. Controllers synchronize mutations on this state.
+ * No bank API or real payment processing is implemented.
  */
 public class BankingDemoState {
     public static final List<String> BANKS = List.of("Maybank", "CIMB Bank", "Public Bank", "RHB Bank", "Hong Leong Bank", "Bank Islam");
@@ -19,12 +19,20 @@ public class BankingDemoState {
     private final Map<String, WithdrawalRequest> requests = new LinkedHashMap<>();
     private final BigDecimal balance = new BigDecimal("2450.00");
     private final com.example.demo.member1.WalletDemoState sharedWallet;
+    private final com.example.demo.member4.persistence.BankingPersistenceService persistence;
     private Review review;
     private int nextReference = 1002;
     public BankingDemoState() { this(null); }
     public BankingDemoState(com.example.demo.member1.WalletDemoState sharedWallet) {
+        this(sharedWallet, null);
+    }
+    public BankingDemoState(com.example.demo.member1.WalletDemoState sharedWallet,
+            com.example.demo.member4.persistence.BankingPersistenceService persistence) {
         this.sharedWallet = sharedWallet;
-        seed();
+        this.persistence = persistence;
+        var saved = persistence == null ? null : persistence.load();
+        if (saved == null) { seed(); flushPersistence(); }
+        else restore(saved);
     }
     private void seed() {
         accounts.put("bank-1", new BankAccount("bank-1", "Maybank", "Alex Morgan", "112233444821", "Everyday account", true));
@@ -58,6 +66,7 @@ public class BankingDemoState {
         var result = new BankAccount(key,form.getBank(),form.getHolder(),form.getNumber(),form.getNickname(),primary);
         accounts.put(key,result);
         review = null;
+        flushPersistence();
         return result;
     }
     public boolean removeAccount(String id) {
@@ -68,6 +77,7 @@ public class BankingDemoState {
             accounts.put(first.id(),new BankAccount(first.id(),first.bank(),first.holder(),first.number(),first.nickname(),true));
         }
         review = null;
+        flushPersistence();
         return removed != null;
     }
     public String validateWithdrawal(String accountId, String amountText) {
@@ -95,6 +105,7 @@ public class BankingDemoState {
         if (sharedWallet != null) sharedWallet.reserveSample(request.amount());
         requests.put(request.id(),request);
         review = null;
+        flushPersistence();
         return request;
     }
     public boolean cancel(String id) {
@@ -102,6 +113,7 @@ public class BankingDemoState {
         if (request == null || !request.isPending()) return false;
         if (sharedWallet != null) sharedWallet.releaseSample(request.amount());
         requests.put(id,request.cancel());
+        flushPersistence();
         return true;
     }
     public void resetSample() {
@@ -110,7 +122,31 @@ public class BankingDemoState {
             if (reserved.signum() > 0) sharedWallet.releaseSample(reserved);
         }
         accounts.clear(); requests.clear(); review = null; nextReference = 1002; seed();
+        flushPersistence();
     }
+    public boolean isPersistent() { return persistence != null; }
+    public Snapshot snapshot() {
+        return new Snapshot(getAccounts(), List.copyOf(requests.values()), nextReference,
+                sharedWallet == null ? balance : sharedWallet.primaryWallet().balance(), getReserved());
+    }
+    private void restore(Snapshot saved) {
+        accounts.clear(); requests.clear(); review = null;
+        saved.accounts().forEach(a -> accounts.put(a.id(), a));
+        saved.requests().forEach(r -> requests.put(r.id(), r));
+        nextReference = saved.nextReference();
+        if (sharedWallet != null) sharedWallet.restoreBankingSample(saved.walletBalance(), saved.reserved());
+    }
+    public void flushPersistence() {
+        if (persistence == null) return;
+        try { persistence.save(snapshot()); }
+        catch (RuntimeException failure) {
+            var saved = persistence.load();
+            if (saved != null) restore(saved);
+            throw failure;
+        }
+    }
+    public record Snapshot(List<BankAccount> accounts, List<WithdrawalRequest> requests, int nextReference,
+                           BigDecimal walletBalance, BigDecimal reserved) {}
     public record Review(String token, BankAccount account, BigDecimal amount) {
         public String getToken() { return token; }
         public BankAccount getAccount() { return account; }

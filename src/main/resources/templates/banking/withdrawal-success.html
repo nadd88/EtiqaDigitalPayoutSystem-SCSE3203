@@ -63,8 +63,8 @@
                         </dd>
                     </div>
                 </dl>
-                <div class="alert info-alert">
-                    The request exists only in your demo session. No payment or bank verification has occurred.
+                <div class="alert info-alert" th:text="${demo.persistent} ? 'The request has been saved locally. No payment or bank verification has occurred.' : 'The request exists only in your guest session. Sign in to save records locally. No payment has occurred.'">
+                    No payment or bank verification has occurred.
                 </div>
                 <div class="form-actions">
                     <a class="button secondary-button" th:href="@{/banking/accounts}">

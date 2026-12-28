@@ -1,6 +1,6 @@
 # Etiqa Digital Payout System
 
-**SCSE3203 – Special Topics | Phase 1: Progress Demo**
+**SCSE3203 – Special Topics | Integrated Demo and Week 11 Banking Persistence**
 
 An eMoney wallet and digital payout management prototype built with Spring Boot, Spring MVC and Thymeleaf. The system integrates eight modules across administrator and customer portals, covering wallets, payouts, transactions, receipts, bank accounts and withdrawals.
 
@@ -43,7 +43,8 @@ flowchart TD
     P[Thymeleaf, HTML, CSS and JavaScript] <-->|HTTP requests and responses| S[Spring Security and MVC Controllers]
     S --> D[Wallet, Banking and Demo Integration Services]
     D --> M[Shared in-memory wallet and linked transaction records]
-    D --> H[HTTP session sample data]
+    D --> H[HTTP session guest data]
+    D --> B[Banking JPA repositories and local H2 database]
     P <-->|Browser data| L[localStorage: payout and legacy transaction records]
 ```
 
@@ -157,4 +158,12 @@ Then run the PowerShell launch command above.
 
 Run `.\mvnw.cmd test` on Windows, or `sh mvnw test` on macOS / Linux.
 
-The integrated Phase 1 version passed 18 Java tests and separate browser regression checks for Payout Management (24) and Payout Tracking (18). These checks cover navigation, form handling, shared demo credit and reservations, and payout status updates.
+The Java suite covers navigation, account CRUD, withdrawal validation, shared demo credit and reservations, cancellation, and file-database recovery across application restarts. Tests use disposable databases and never modify the local demo database.
+
+## Week 11 banking database
+
+Sign in as the sample customer to save bank accounts, withdrawal records and the primary classroom wallet balance in H2 at `data/etiqa_banking.mv.db`. Guest journeys remain temporary. Start the app from the project folder so it uses the same database path each time. The `data/` folder is excluded from Git.
+
+JPA creates the tables automatically on first launch. A new database receives the existing fictional bank accounts once; deleting all accounts does not seed them again. Pending requests and their reserved funds survive restart; unfinished review forms do not. The reset button deliberately replaces the signed-in customer's saved banking sample records.
+
+See [Week 11 banking guide](docs/member4-week11.md) for the learning steps, database tables, SQL inspection and restart checklist. This storage is for one fictional classroom customer. Other members' complete wallet catalogues, payout history, browser records and production ownership/payment controls remain separate work.

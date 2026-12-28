@@ -34,3 +34,6 @@ build/
 
 # Project-local Maven downloads / browser QA
 .build/
+
+# Local classroom database
+data/
