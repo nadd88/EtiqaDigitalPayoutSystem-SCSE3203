@@ -81,7 +81,7 @@ Assigned string identifiers retain existing account URLs and WD references; the 
 
 ## Run, inspect and explain
 
-1. Run `sh scripts/run-demo.sh`. Sign in as the sample customer using README's demo credentials. Guest journeys remain temporary.
+1. Run `sh scripts/run-demo.sh`. Sign in as the sample customer using README's demo credentials. Banking screens now require customer sign-in.
 2. Open Bank accounts, view an account and click View account withdrawals. Change status tabs, then Show all accounts.
 3. Review the field-error test to see server-side validation; normal browser validation catches many invalid entries before submission.
 4. For the Week 10 comparison, launch with `ETIQA_VERIFY_DB=true sh scripts/run-demo.sh`. The console prints the pending request count from a parameterized JDBC SELECT. It does not write records.
@@ -91,7 +91,7 @@ Assigned string identifiers retain existing account URLs and WD references; the 
 
 ## Limits and next weeks
 
-This remains the existing one-customer classroom integration. Account ownership for arbitrary customers, separate review state per browser, complete durable payout/wallet history, a shared production ledger, migrations, concurrency across processes, real banking verification and transfers remain beyond this update. The numeric primary-wallet snapshot is durable; teammates' complete memory/browser histories are not. Do not replay a completed payout after restart as a real idempotent payment operation.
+This remains the existing one-customer classroom integration. Account ownership for arbitrary customers, complete wallet catalogue and browser payout metadata persistence, a shared production ledger, migrations, concurrency across processes, real banking verification and transfers remain beyond this update. The numeric primary-wallet snapshot is durable; teammates' complete memory/browser histories are not. Credited payout references and entries now persist with the balance, so duplicate submissions after restart cannot add the same credit again. Browser payout-management metadata remains separate.
 
 Weeks 12 onward are outside this review. Existing team code in later topics was retained, but no claim is made that later course work is complete. No team-wide data model, external bank integration, deployment or professor submission was performed.
 
@@ -105,3 +105,5 @@ Weeks 12 onward are outside this review. Existing team code in later topics was 
 - [Week 11: entity relationships activity](https://drive.google.com/file/d/1eMzrCrM7AUwRa2WD80gCsMOfk66rSziW/view)
 - [Week 11: JPQL activity](https://drive.google.com/file/d/1ocC7ZGN2tqBqAVFFi81HbAHfFa3aAF1Y/view)
 - [Week 11: transaction management activity](https://drive.google.com/file/d/1ruAPt0L0mJzVYUyicTcAhbt6gk66WgUy/view)
+
+See the subsequent [demo readiness audit](demo-readiness-audit.md) for the role checks, session reviews, staff simulation and additional regression coverage.

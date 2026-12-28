@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Withdrawal requests | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/customer.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/staff-withdrawals.css}">
+</head>
+<body><div class="dashboard-container">
+<aside th:replace="~{fragments/sidebar :: admin('withdrawals')}"></aside>
+<main class="main-content admin-main">
+    <header class="topbar"><div><h2>Withdrawal requests</h2><p>Review customer requests and record a simulated outcome.</p></div><div class="profile"><strong>Etiqa Admin</strong></div></header>
+    <div class="main-scroll-content">
+        <section class="welcome-section"><h1>Withdrawal review desk</h1><p>Classroom simulation only. Completing a request updates the demo wallet; it does not transfer money to a bank.</p></section>
+        <p class="staff-notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+        <p class="staff-error" role="alert" th:if="${error}" th:text="${error}"></p>
+        <section class="summary-cards" aria-label="Customer wallet summary">
+            <div class="summary-card"><p>Alex Morgan · Available funds</p><h2 th:text="'RM ' + ${#numbers.formatDecimal(available,1,'COMMA',2,'POINT')}"></h2></div>
+            <div class="summary-card"><p>Reserved for pending requests</p><h2 th:text="'RM ' + ${#numbers.formatDecimal(reserved,1,'COMMA',2,'POINT')}"></h2></div>
+        </section>
+        <nav class="category-tabs" aria-label="Filter withdrawal requests"><a class="category-tab" th:each="status : ${statuses}" th:href="@{/banking-admin/withdrawals(status=${status})}" th:attr="aria-current=${filter == status} ? 'page' : null" th:classappend="${filter == status} ? 'is-active'" th:text="${status}"></a></nav>
+        <p th:if="${requests.isEmpty()}">No requests match this status.</p>
+        <div class="table-container" th:unless="${requests.isEmpty()}"><table>
+            <caption class="sr-only">Saved customer withdrawal requests</caption>
+            <thead><tr><th>Reference / submitted</th><th>Destination</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="request : ${requests}">
+                <td><strong th:text="${request.id}"></strong><small th:text="${request.displayDate}"></small></td>
+                <td><span th:text="${request.holder}"></span><small th:text="${request.bank} + ' · ' + ${request.maskedNumber}"></small></td>
+                <td th:text="'RM ' + ${#numbers.formatDecimal(request.amount,1,'COMMA',2,'POINT')}"></td>
+                <td><span th:text="${request.status}"></span><small th:if="${!#strings.isEmpty(request.statusNote)}" th:text="${request.statusNote}"></small></td>
+                <td><div th:if="${request.pending}" class="staff-request-actions">
+                    <form method="post" th:action="@{/banking-admin/withdrawals/{id}/complete(id=${request.id})}"><button class="primary-button" type="submit">Complete simulation</button></form>
+                    <form method="post" th:action="@{/banking-admin/withdrawals/{id}/reject(id=${request.id})}"><label class="sr-only" th:for="'reason-' + ${request.id}">Rejection reason</label><input th:id="'reason-' + ${request.id}" name="reason" placeholder="Rejection reason" maxlength="200" required><button class="staff-reject" type="submit">Reject request</button></form>
+                </div><span th:unless="${request.pending}">Final status</span></td>
+            </tr></tbody>
+        </table></div>
+    </div>
+</main></div></body></html>

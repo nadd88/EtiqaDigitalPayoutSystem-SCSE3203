@@ -19,6 +19,8 @@ public class WithdrawalEntity {
     @Column(precision=19, scale=2) private BigDecimal amount;
     private String status;
     private LocalDateTime submittedAt;
+    private LocalDateTime updatedAt;
+    @Column(length=200) private String statusNote;
     protected WithdrawalEntity() {}
     public WithdrawalEntity(String id, String accountId, String bank, String holder, String maskedNumber, BigDecimal amount, String status, LocalDateTime submittedAt) {
         this.id = id;
@@ -30,6 +32,9 @@ public class WithdrawalEntity {
         this.status = status;
         this.submittedAt = submittedAt;
     }
+    public void setAudit(LocalDateTime updatedAt, String statusNote) { this.updatedAt=updatedAt; this.statusNote=statusNote; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public String getStatusNote() { return statusNote; }
     public void setLinkedAccount(BankAccountEntity account) { this.linkedAccount = account; }
     public BankAccountEntity getLinkedAccount() { return linkedAccount; }
     public String getId() { return id; }

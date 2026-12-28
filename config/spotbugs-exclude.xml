@@ -1,0 +1,19 @@
+<FindBugsFilter>
+    <!-- These fields intentionally hold shared Spring services or a pooled DataSource.
+         Copying them would disconnect wallet state or the database connection pool.
+         Each exclusion is limited to one field and one representation warning. -->
+    <Match><Class name="com.example.demo.DemoIntegration"/><Field name="wallets"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+    <Match><Class name="com.example.demo.DemoPortalAdvice"/><Field name="wallets"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+    <Match><Class name="com.example.demo.member1.WalletController"/><Field name="state"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+    <Match><Class name="com.example.demo.member4.BankingDemoState"/><Field name="sharedWallet"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+    <Match><Class name="com.example.demo.member4.persistence.JdbcBankingAudit"/><Field name="dataSource"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+    <!-- The coordinator explicitly shares this state with MVC controllers, which
+         synchronize mutations on it. It is never serialized as an HTTP response. -->
+    <Match><Class name="com.example.demo.DemoIntegration"/><Method name="banking"/><Bug pattern="EI_EXPOSE_REP"/></Match>
+    <!-- Restore memory after a failed transaction, then deliberately propagate the
+         original unchecked failure. Swallowing it would report a false success. -->
+    <Match><Class name="com.example.demo.DemoIntegration"/><Method name="credit"/><Bug pattern="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/></Match>
+    <Match><Class name="com.example.demo.member4.BankingDemoState"/><Method name="flushPersistence"/><Bug pattern="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/></Match>
+    <!-- The Spring HttpSecurity builder declares Exception in its construction API. -->
+    <Match><Class name="com.example.demo.member1.WalletSecurityConfig"/><Method name="walletSecurity"/><Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/></Match>
+</FindBugsFilter>

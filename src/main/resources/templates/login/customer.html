@@ -39,20 +39,14 @@
                 </div>
             </div>
 
-            <div class="form-options">
-                <label class="remember-option" for="customerRemember">
-                    <input id="customerRemember" type="checkbox">
-                    <span>Remember me</span>
-                </label>
-                <a class="text-link" href="#" data-demo-link data-demo-message="Password recovery is not available in this demo.">Forgot password?</a>
-            </div>
+            <p class="login-feedback">Use your assigned classroom account. Account recovery is not enabled.</p>
 
             <button class="submit-button customer-submit" type="submit">Log In</button>
             <p class="login-feedback" data-login-feedback role="status" aria-live="polite"></p>
                 <p class="login-feedback">Demo account: alex.morgan@example.test (password supplied in the project README).</p>
         </form>
 
-        <p class="register-prompt">Don't have an account? <a class="text-link" href="#" data-demo-link data-demo-message="Registration is not available in this demo.">Register here</a></p>
+        <p class="register-prompt">Classroom access uses the demo accounts supplied with this project.</p>
         <p class="portal-switch">Administrator? <a th:href="@{/login/admin}">Sign in to the Admin Portal <span aria-hidden="true">→</span></a></p>
     </section>
 

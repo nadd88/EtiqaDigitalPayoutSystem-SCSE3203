@@ -18,14 +18,9 @@ public class BankingController {
     public BankingController(com.example.demo.DemoIntegration integration, BankAccountValidator validator) {
         this.integration = integration; this.validator = validator;
     }
-    private BankingDemoState state(HttpSession session) {
-        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) return integration.banking();
-        synchronized (session) {
-            var state = (BankingDemoState) session.getAttribute("member4Demo");
-            if (state == null) { state = new BankingDemoState(); session.setAttribute("member4Demo", state); }
-            return state;
-        }
+    private BankingDemoState state(HttpSession session) { return integration.banking(); }
+    private BankingDemoState.Review draft(HttpSession session) {
+        return (BankingDemoState.Review) session.getAttribute("bankingReview");
     }
     @ModelAttribute
     void shared(Model model, HttpSession session) {
@@ -38,12 +33,12 @@ public class BankingController {
     }
     private BankAccount account(BankingDemoState demo, String id) {
         var account = demo.account(id);
-        if (account == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Bank account not found in this demo session");
+        if (account == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Bank account not found");
         return account;
     }
     private WithdrawalRequest request(BankingDemoState demo, String id) {
         var request = demo.request(id);
-        if (request == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Withdrawal not found in this demo session");
+        if (request == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Withdrawal request not found");
         return request;
     }
     @GetMapping({"", "/accounts"})
@@ -109,7 +104,7 @@ public class BankingController {
     String withdrawal(Model model, HttpSession session) {
         var demo = state(session);
         synchronized (demo) {
-            var review = demo.getReview();
+            var review = draft(session);
             model.addAttribute("selectedAccount",review == null ? "" : review.account().id());
             model.addAttribute("amount",review == null ? "" : review.amount().toPlainString());
         }
@@ -127,7 +122,7 @@ public class BankingController {
                 model.addAttribute("error",error); model.addAttribute("selectedAccount",accountId); model.addAttribute("amount",amount);
                 return "banking/withdrawal-form";
             }
-            demo.prepareReview(accountId,amount);
+            session.setAttribute("bankingReview", demo.createReview(accountId, amount));
         }
         return "redirect:/banking/withdrawals/review";
     }
@@ -135,8 +130,8 @@ public class BankingController {
     String review(HttpSession session, Model model) {
         var demo = state(session);
         synchronized (demo) {
-            if (demo.getReview() == null) return "redirect:/banking/withdrawals/new";
-            model.addAttribute("review",demo.getReview());
+            if (draft(session) == null) return "redirect:/banking/withdrawals/new";
+            model.addAttribute("review",draft(session));
         }
         model.addAttribute("section","withdraw");
         return "banking/withdrawal-review";
@@ -145,18 +140,25 @@ public class BankingController {
     String submit(@RequestParam(defaultValue="") String token, HttpSession session, RedirectAttributes flash) {
         var demo = state(session);
         synchronized (demo) {
-            try { return "redirect:/banking/withdrawals/"+demo.submit(token).id()+"/success"; }
-            catch (IllegalArgumentException error) { flash.addFlashAttribute("error",error.getMessage()); return "redirect:/banking/withdrawals/new"; }
+            try {
+                var request = demo.submit(draft(session), token);
+                session.removeAttribute("bankingReview");
+                return "redirect:/banking/withdrawals/" + request.id() + "/success";
+            } catch (IllegalArgumentException error) {
+                session.removeAttribute("bankingReview");
+                flash.addFlashAttribute("error",error.getMessage());
+                return "redirect:/banking/withdrawals/new";
+            }
         }
     }
     @GetMapping("/withdrawals")
     String history(@RequestParam(defaultValue="All") String status,
                    @RequestParam(defaultValue="") String accountId, Model model, HttpSession session) {
-        if (!Set.of("All","Pending","Completed","Cancelled").contains(status)) status = "All";
+        if (!Set.of("All","Pending","Completed","Cancelled","Rejected").contains(status)) status = "All";
         var demo = state(session);
         final String filter = status;
         synchronized (demo) { model.addAttribute("requests",demo.history(filter, accountId)); }
-        model.addAttribute("statuses", new String[]{"All","Pending","Completed","Cancelled"});
+        model.addAttribute("statuses", new String[]{"All","Pending","Completed","Cancelled","Rejected"});
         model.addAttribute("accountFilter",accountId);
         model.addAttribute("filter",filter); model.addAttribute("section","history");
         return "banking/withdrawal-history";
@@ -195,7 +197,7 @@ public class BankingController {
     @PostMapping("/demo/reset")
     String reset(HttpSession session, RedirectAttributes flash) {
         var demo = state(session);
-        synchronized (demo) { demo.resetSample(); }
+        synchronized (demo) { demo.resetSample(); session.removeAttribute("bankingReview"); }
         flash.addFlashAttribute("notice","Your Member 4 demo data has been reset.");
         return "redirect:/banking/accounts";
     }

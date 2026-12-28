@@ -54,4 +54,42 @@ class BankingDemoStateTests {
         var demo = new BankingDemoState(); demo.removeAccount("bank-1"); demo.removeAccount("bank-2");
         assertTrue(demo.getAccounts().isEmpty()); assertTrue(demo.saveAccount(null,form("12345678")).defaultAccount());
     }
+
+    @Test void reviewSnapshotsCannotBeReplayedOrSubmittedAfterAccountChangesOrReset() throws Exception {
+        var state = new BankingDemoState();
+        var review = state.createReview("bank-1", "25");
+        try (var bytes = new java.io.ByteArrayOutputStream(); var out = new java.io.ObjectOutputStream(bytes)) {
+            out.writeObject(review); out.flush();
+            try (var in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
+                assertEquals(review, in.readObject());
+            }
+        }
+        var first = state.submit(review, review.token());
+        assertThrows(IllegalArgumentException.class, () -> state.submit(review, review.token()));
+        state.cancel(first.id());
+        var changed = state.createReview("bank-1", "25");
+        var form = BankAccountForm.from(state.account("bank-1")); form.setNumber("987654321012");
+        state.saveAccount("bank-1", form);
+        assertThrows(IllegalArgumentException.class, () -> state.submit(changed, changed.token()));
+        var resetDraft = state.createReview("bank-1", "25");
+        state.resetSample();
+        assertThrows(IllegalArgumentException.class, () -> state.submit(resetDraft, resetDraft.token()));
+    }
+    @Test void simulatedCompletionAndRehearsalResetDoNotReuseReferencesOrDuplicateMoney() {
+        var state = new BankingDemoState();
+        var request = state.submit(state.prepareReview("bank-1", "250").token());
+        assertTrue(state.complete(request.id())); assertFalse(state.complete(request.id()));
+        assertFalse(state.cancel(request.id()));
+        assertEquals(new BigDecimal("2200.00"), state.getAvailable());
+        assertEquals(new BigDecimal("0"), state.getReserved());
+        state.resetSample(); state.resetSample();
+        assertEquals(new BigDecimal("2450.00"), state.getAvailable());
+        var next = state.submit(state.prepareReview("bank-1", "100").token());
+        assertNotEquals(request.id(), next.id());
+        assertThrows(IllegalArgumentException.class, () -> state.reject(next.id(), ""));
+        assertEquals(new BigDecimal("100.00"), state.getReserved());
+        assertTrue(state.reject(next.id(), "Please review the account details"));
+        assertEquals("Please review the account details", state.request(next.id()).statusNote());
+        assertEquals(new BigDecimal("2450.00"), state.getAvailable());
+    }
 }

@@ -43,8 +43,8 @@ flowchart TD
     P[Thymeleaf, HTML, CSS and JavaScript] <-->|HTTP requests and responses| S[Spring Security and MVC Controllers]
     S --> D[Wallet, Banking and Demo Integration Services]
     D --> M[Shared in-memory wallet and linked transaction records]
-    D --> H[HTTP session guest data]
-    D --> B[Banking JPA repositories and local H2 database]
+    D --> H[Per-session withdrawal reviews]
+    D --> B[Banking and credited-payout JPA repositories with local H2]
     P <-->|Browser data| L[localStorage: payout and legacy transaction records]
 ```
 
@@ -83,7 +83,7 @@ The browser handles interactive views and local demo records. Spring MVC renders
 
 ## Getting Started
 
-**Prerequisites:** Git, JDK 21 and internet access for the initial dependency download and the jsPDF receipt library.
+**Prerequisites:** Git, JDK 21 and internet access for the initial dependency download. Receipt PDF generation uses the bundled jsPDF library.
 
 ```bash
 git clone https://github.com/nadd88/EtiqaDigitalPayoutSystem-SCSE3203.git
@@ -143,6 +143,7 @@ Then run the PowerShell launch command above.
 | Transaction History and Receipts | `/transactions/customer/history` |
 | Bank Accounts | `/banking/accounts` |
 | Withdrawal Request / History | `/banking/withdrawals/new`, `/banking/withdrawals` |
+| Staff simulated withdrawal processing | `/banking-admin/withdrawals` |
 
 ## Source Code Guide
 
@@ -162,10 +163,14 @@ The Java suite covers navigation, account CRUD, withdrawal validation, shared de
 
 ## Week 11 banking database
 
-Sign in as the sample customer to save bank accounts, withdrawal records and the primary classroom wallet balance in H2 at `data/etiqa_banking.mv.db`. Guest journeys remain temporary. Start the app from the project folder so it uses the same database path each time. The `data/` folder is excluded from Git.
+Sign in as the sample customer to save bank accounts, withdrawal records and the primary classroom wallet balance in H2 at `data/etiqa_banking.mv.db`. Banking screens require customer sign-in. Start the app from the project folder so it uses the same database path each time. The `data/` folder is excluded from Git.
 
 JPA creates the tables automatically on first launch. A new database receives the existing fictional bank accounts once; deleting all accounts does not seed them again. Pending requests and their reserved funds survive restart; unfinished review forms do not. The reset button deliberately replaces the signed-in customer's saved banking sample records.
 
-See [Week 11 banking guide](docs/member4-week11.md) for the learning steps, database tables, SQL inspection and restart checklist. This storage is for one fictional classroom customer. Other members' complete wallet catalogues, payout history, browser records and production ownership/payment controls remain separate work.
+See [Week 11 banking guide](docs/member4-week11.md) for the learning steps, database tables, SQL inspection and restart checklist. This storage is for one fictional classroom customer. Other members' complete wallet catalogues, payout-management/browser records and production ownership/payment controls remain separate work. Credited payout references and entries now persist with the banking balance.
 
 The [Member 4 course coverage map](docs/member4-course-coverage.md) links the supplied Weeks 1-11 topics to banking requirements, code and regression checks. It includes the later Week 11 relationship, JPQL and transaction worksheets.
+
+## Demo audit and quality check
+
+Run `sh scripts/check-demo.sh` for regression tests, JavaScript syntax checks (when Node is installed), executable packaging and SpotBugs static analysis. See the [readiness audit and full demo path](docs/demo-readiness-audit.md) for fixed bugs, verification details, staff completion/rejection and remaining classroom limits. No real bank transfer occurs.

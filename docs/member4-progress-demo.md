@@ -1,5 +1,7 @@
 # Member 4 — Phase 1 readiness and demo notes
 
+Historical Phase 1 baseline. The current branch has since added Week 11 persistence and demo hardening. Use [the current demo audit](demo-readiness-audit.md) for current behaviour and limits.
+
 ## What the documents require now
 
 The project briefing sets Phase 1 in week 9, **7–13 December 2026**, during class, with a **10–15 minute team demo**. Monday is **7 December**; the provided documents do not confirm your exact class slot.

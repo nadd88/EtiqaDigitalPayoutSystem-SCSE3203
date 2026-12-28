@@ -17,5 +17,8 @@ public class DemoIntegrationController {
     ResponseEntity<?> credit(@RequestBody CreditRequest request) {
         try { return ResponseEntity.ok(integration.credit(request.reference(), request.payoutId(), request.customerId(), request.amount())); }
         catch(IllegalArgumentException ex) { return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage())); }
+        catch(org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException ex) {
+            return ResponseEntity.status(503).body(Map.of("message", "The credit could not be confirmed. Check payout history before retrying."));
+        }
     }
 }

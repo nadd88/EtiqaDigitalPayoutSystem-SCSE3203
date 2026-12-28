@@ -19,11 +19,19 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 class BankingPageFlowTests {
     @LocalServerPort int port;
     HttpClient client;
-    @BeforeEach void browser() { client = HttpClient.newBuilder().cookieHandler(new CookieManager(null,CookiePolicy.ACCEPT_ALL)).build(); }
+    @org.springframework.beans.factory.annotation.Autowired com.example.demo.member1.WalletDemoState wallets;
+    void newClient() { client = HttpClient.newBuilder().cookieHandler(new CookieManager(null,CookiePolicy.ACCEPT_ALL)).build(); }
+    void login(String username, String password) throws Exception { location(post("/wallets/login", Map.of("username", username, "password", password))); }
+    void customerLogin() throws Exception { login("alex.morgan@example.test", "EtiqaCustomer123!"); }
+    void staffLogin() throws Exception { login("staff", "EtiqaStaff123!"); }
+    @BeforeEach void browser() throws Exception {
+        newClient(); customerLogin(); location(post("/banking/demo/reset", Map.of()));
+        wallets.restoreBankingSample(new java.math.BigDecimal("2450.00"), new java.math.BigDecimal("0.00"));
+    }
     URI url(String path) { return URI.create("http://127.0.0.1:"+port+path); }
     HttpResponse<String> get(String path) throws Exception { return client.send(HttpRequest.newBuilder(url(path)).GET().build(),HttpResponse.BodyHandlers.ofString()); }
     HttpResponse<String> post(String path, Map<String,String> fields) throws Exception {
-        var page = get("/banking/accounts");
+        var page = get("/login/customer");
         var token = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
         assertTrue(token.find(), "Banking form CSRF token missing");
         var submitted = new java.util.HashMap<>(fields);
@@ -35,7 +43,7 @@ class BankingPageFlowTests {
     String page(String path,String text) throws Exception { var result = get(path); assertEquals(200,result.statusCode(),result.body()); assertTrue(result.body().contains(text),result.body()); return result.body(); }
 
     @Test void completeAccountAndWithdrawalJourneyRendersEveryView() throws Exception {
-        accountAndWithdrawalJourney(false);
+        accountAndWithdrawalJourney(true);
     }
     @Test void signedInCustomerJourneyUpdatesSharedWalletAndTransactions() throws Exception {
         location(post("/wallets/login", Map.of("username", "alex.morgan@example.test", "password", "EtiqaCustomer123!")));
@@ -66,19 +74,20 @@ class BankingPageFlowTests {
         String success = location(post("/banking/withdrawals/submit",Map.of("token",token)));
         page(success,"Demo request submitted");
         String request = success.replace("/success","");
+        String requestId = request.substring(request.lastIndexOf('/')+1);
         page("/banking/withdrawals","2,200.00"); page(request,"funds reserved");
-        page("/banking/withdrawals?status=Pending&accountId=bank-1", "WD-1002");
+        page("/banking/withdrawals?status=Pending&accountId=bank-1", requestId);
         page("/banking/withdrawals?status=Pending&accountId=bank-2", "No requests in this view");
         if (integrated) {
             page("/wallets/balance", "2,200.00");
             page("/transactions/customer", "2,200.00");
-            page("/transactions/customer/history", "WITHDRAWAL-WD-1002");
+            page("/transactions/customer/history", "WITHDRAWAL-" + requestId);
         }
         page("/banking/accounts/bank-1/remove","Account is in use");
         assertEquals("/banking/accounts/bank-1/remove",location(post("/banking/accounts/bank-1/remove",Map.of())));
         page(request+"/cancel","Cancel this request?");
         assertEquals(request,location(post(request+"/cancel",Map.of())));
-        page(request,"funds released"); page("/banking/withdrawals?status=Cancelled","WD-1002");
+        page(request,"funds released"); page("/banking/withdrawals?status=Cancelled",requestId);
         page("/banking/withdrawals","2,450.00");
         if (integrated) {
             page("/wallets/balance", "2,450.00");
@@ -98,14 +107,14 @@ class BankingPageFlowTests {
         assertFalse(page("/banking/accounts", "Maybank").contains("Duplicate"));
     }
 
-    @Test void sessionsAreIsolatedAndEmptyStatesStayNavigable() throws Exception {
+    @Test void sameCustomerSeesSharedSavedDataAcrossSessionsAndEmptyStatesStayNavigable() throws Exception {
         page("/banking/accounts","Maybank");
         post("/banking/accounts/bank-1/remove",Map.of()); post("/banking/accounts/bank-2/remove",Map.of());
         page("/banking/accounts","No saved accounts yet");
         page("/banking/withdrawals/new","Save a bank account before");
         assertEquals(404,get("/banking/accounts/not-found").statusCode());
         assertEquals(404,get("/banking/withdrawals/not-found").statusCode());
-        browser(); page("/banking/accounts","Maybank");
+        newClient(); customerLogin(); page("/banking/accounts","No saved accounts yet");
     }
 
 
@@ -146,6 +155,7 @@ class BankingPageFlowTests {
             "/payouts/admin", "/payouts/admin",
             "/payouts/admin/record", "/payouts/admin"
         );
+        staffLogin();
         for (var entry : adminPages.entrySet()) {
             assertSidebar(entry.getKey(), "Administrator navigation", "Customer navigation", entry.getValue());
         }
@@ -169,7 +179,11 @@ class BankingPageFlowTests {
         assertTrue(customerPage.contains("id=\"receiptTransactionType\""));
         assertTrue(customerPage.contains("Download PDF"));
         assertTrue(customerPage.contains("/js/transaction-receipts.js"));
+        assertTrue(customerPage.contains("/vendor/jspdf-2.5.1.umd.min.js"));
+        assertFalse(customerPage.contains("cdnjs.cloudflare.com"));
+        assertEquals(200, get("/vendor/jspdf-2.5.1.umd.min.js").statusCode());
 
+        staffLogin();
         String adminPage = page("/transactions/admin/manage", "receiptPreviewDialog");
         assertTrue(adminPage.contains("/js/transaction-receipts.js"));
         assertTrue(adminPage.contains("/js/admin-transactions.js"));
@@ -185,8 +199,8 @@ class BankingPageFlowTests {
         String customerPage = page("/login/customer", "Welcome Back");
         assertTrue(customerPage.contains("type=\"email\""));
         assertTrue(customerPage.contains("data-toggle-password"));
-        assertTrue(customerPage.contains("Remember me"));
-        assertTrue(customerPage.contains("Register here"));
+        assertFalse(customerPage.contains("Remember me"));
+        assertFalse(customerPage.contains("Register here"));
         assertTrue(customerPage.contains("href=\"/login/admin\""));
         assertTrue(customerPage.contains("action=\"/wallets/login\""));
         assertTrue(customerPage.contains("/js/login.js"));
@@ -203,7 +217,89 @@ class BankingPageFlowTests {
         assertTrue(adminPage.contains("name=\"password\""));
 
         page("/transactions/customer", "Bank accounts");
-        page("/transactions/admin", "Admin Dashboard");
+        staffLogin(); page("/transactions/admin", "Admin Dashboard");
+    }
+
+
+    String reviewToken(String amount) throws Exception {
+        location(post("/banking/withdrawals/review", Map.of("accountId", "bank-1", "amount", amount)));
+        var matcher=Pattern.compile("name=\"token\" value=\"([^\"]+)\"").matcher(page("/banking/withdrawals/review", "Check your withdrawal"));
+        assertTrue(matcher.find()); return matcher.group(1);
+    }
+    String submitRequest(String amount) throws Exception {
+        return location(post("/banking/withdrawals/submit", Map.of("token", reviewToken(amount)))).replace("/success", "");
+    }
+    @Test void protectedPortalsAndCsrfAreEnforced() throws Exception {
+        newClient();
+        assertEquals(302, get("/banking/accounts").statusCode());
+        assertEquals(302, get("/transactions/admin").statusCode());
+        customerLogin();
+        assertEquals(403, get("/banking-admin/withdrawals").statusCode());
+        assertEquals(403, get("/payouts/admin").statusCode());
+        assertEquals(403, post("/banking-admin/withdrawals/WD-1001/complete", Map.of()).statusCode());
+        var noCsrf=client.send(HttpRequest.newBuilder(url("/banking/demo/reset")).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, noCsrf.statusCode());
+        staffLogin();
+        assertEquals(403, get("/banking/accounts").statusCode());
+        assertEquals(403, get("/transactions/customer").statusCode());
+    }
+    @Test void separateSessionsKeepTheirOwnWithdrawalReview() throws Exception {
+        String first=reviewToken("250");
+        var firstClient=client;
+        newClient(); customerLogin();
+        String second=reviewToken("100");
+        var secondClient=client;
+        client=firstClient;
+        String one=location(post("/banking/withdrawals/submit", Map.of("token", first)));
+        page(one,"250.00");
+        client=secondClient;
+        String two=location(post("/banking/withdrawals/submit", Map.of("token", second)));
+        page(two,"100.00");
+        page("/banking/withdrawals", "2,100.00");
+        assertNotEquals(one,two);
+    }
+    HttpRequest submitFormRequest(String token) throws Exception {
+        var matcher=Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page("/login/customer", "Welcome Back"));
+        assertTrue(matcher.find());
+        String body="token="+URLEncoder.encode(token,StandardCharsets.UTF_8)+"&_csrf="+URLEncoder.encode(matcher.group(1),StandardCharsets.UTF_8);
+        return HttpRequest.newBuilder(url("/banking/withdrawals/submit")).header("Content-Type","application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+    }
+    @Test void concurrentSessionSubmissionsCannotOverReserveTheWallet() throws Exception {
+        var first=reviewToken("2000"); var firstClient=client; var firstRequest=submitFormRequest(first);
+        newClient(); customerLogin();
+        var second=reviewToken("2000"); var secondClient=client; var secondRequest=submitFormRequest(second);
+        var a=firstClient.sendAsync(firstRequest,HttpResponse.BodyHandlers.ofString());
+        var b=secondClient.sendAsync(secondRequest,HttpResponse.BodyHandlers.ofString());
+        var one=a.get(10,java.util.concurrent.TimeUnit.SECONDS);
+        var two=b.get(10,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(302,one.statusCode()); assertEquals(302,two.statusCode());
+        var outcomes=java.util.List.of(location(one),location(two));
+        assertEquals(1,outcomes.stream().filter(x -> x.endsWith("/success")).count());
+        assertEquals(1,outcomes.stream().filter(x -> x.equals("/banking/withdrawals/new")).count());
+        assertEquals(new java.math.BigDecimal("450.00"),wallets.primaryWallet().availableFunds());
+        assertEquals(new java.math.BigDecimal("2000.00"),wallets.primaryWallet().reservedFunds());
+    }
+
+    @Test void staffCompletionAndRejectionUpdateWalletOnceAndRetainHistory() throws Exception {
+        String completed=submitRequest("250");
+        String id=completed.substring(completed.lastIndexOf('/')+1);
+        staffLogin(); page("/banking-admin/withdrawals", "Complete simulation");
+        location(post("/banking-admin/withdrawals/"+id+"/complete", Map.of()));
+        location(post("/banking-admin/withdrawals/"+id+"/complete", Map.of()));
+        location(post("/banking-admin/withdrawals/"+id+"/reject", Map.of()));
+        customerLogin(); page(completed,"Completed");
+        page("/wallets/balance", "2,200.00");
+        assertEquals(new java.math.BigDecimal("0.00"), wallets.primaryWallet().reservedFunds());
+        location(post(completed+"/cancel", Map.of()));
+        assertEquals(new java.math.BigDecimal("2200.00"), wallets.primaryWallet().balance());
+        String rejected=submitRequest("100");
+        String rejectId=rejected.substring(rejected.lastIndexOf('/')+1);
+        staffLogin(); location(post("/banking-admin/withdrawals/"+rejectId+"/reject", Map.of("reason", "Account details require review")));
+        customerLogin(); page(rejected,"Account details require review");
+        assertEquals(new java.math.BigDecimal("2200.00"), wallets.primaryWallet().availableFunds());
+        assertEquals(new java.math.BigDecimal("0.00"), wallets.primaryWallet().reservedFunds());
+        page("/transactions/customer/history", "WITHDRAWAL-"+id);
     }
 
     private void assertSidebar(String path, String expectedPortal, String unexpectedPortal, String activeHref) throws Exception {

@@ -32,6 +32,7 @@
         <a class="nav-link" th:classappend="${activePage == 'wallet-balance'} ? 'active'" th:attr="aria-current=${activePage == 'wallet-balance'} ? 'page' : null" th:href="@{/wallets/balance}">Wallet Balance Overview</a>
         <a class="nav-link" th:classappend="${activePage == 'transactions'} ? 'active'" th:attr="aria-current=${activePage == 'transactions'} ? 'page' : null" th:href="@{/transactions/admin/manage}">Transactions</a>
         <a class="nav-link" th:classappend="${activePage == 'payouts'} ? 'active'" th:attr="aria-current=${activePage == 'payouts'} ? 'page' : null" th:href="@{/payouts/admin}">Payout Management</a>
+        <a class="nav-link" th:classappend="${activePage == 'withdrawals'} ? 'active'" th:attr="aria-current=${activePage == 'withdrawals'} ? 'page' : null" th:href="@{/banking-admin/withdrawals}">Withdrawal requests</a>
         <a class="nav-link" th:classappend="${activePage == 'record'} ? 'active'" th:attr="aria-current=${activePage == 'record'} ? 'page' : null" th:href="@{/transactions/admin/record}">Record Transaction</a>
         <a class="nav-link" th:classappend="${activePage == 'audit'} ? 'active'" th:attr="aria-current=${activePage == 'audit'} ? 'page' : null" th:href="@{/transactions/admin/audit}">Audit History</a>
     </nav>

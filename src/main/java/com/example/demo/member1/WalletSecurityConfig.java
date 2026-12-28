@@ -31,6 +31,8 @@ public class WalletSecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/wallets/login", "/login/**", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/wallets/new", "/wallets/save", "/wallets/*/edit", "/wallets/*/deactivate", "/demo/payout-credit").hasRole("STAFF")
+                .requestMatchers("/transactions/admin/**", "/payouts/admin/**", "/banking-admin/**").hasRole("STAFF")
+                .requestMatchers("/transactions/customer/**", "/payouts/customer/**", "/banking/**").hasRole("CUSTOMER")
                 .requestMatchers("/wallets/**", "/wallets").authenticated()
                 .anyRequest().permitAll())
             .formLogin(form -> form.loginPage("/login/customer")

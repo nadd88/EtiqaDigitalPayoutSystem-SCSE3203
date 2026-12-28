@@ -61,6 +61,11 @@ class BankingRestartTests {
         }
         try (var app = start()) {
             var banking = app.getBean(DemoIntegration.class).banking();
+            var integration = app.getBean(DemoIntegration.class);
+            assertEquals("PAYOUT-PAY9001", integration.credit("restart-credit", "PAY9001", "CUS1001", new BigDecimal("350.00")).id());
+            assertTrue(integration.transactions(false).stream().anyMatch(e -> e.id().equals("PAYOUT-PAY9001")));
+            assertThrows(IllegalArgumentException.class, () -> integration.credit("new-reference", "PAY9001", "CUS1001", new BigDecimal("350.00")));
+            assertThrows(IllegalArgumentException.class, () -> integration.credit("restart-credit", "PAY9002", "CUS1001", new BigDecimal("350.00")));
             assertEquals("Saved nickname", banking.account(accountId).nickname());
             assertTrue(banking.request(requestId).isPending());
             assertNull(banking.getReview(), "Unsubmitted review tokens must not survive restart");

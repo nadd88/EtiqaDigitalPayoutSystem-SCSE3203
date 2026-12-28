@@ -658,3 +658,5 @@
 }
 
 .field-error { color: #ad3030; font-size: 12px; margin: 4px 0 10px; }
+
+.tag.rejected { background:#fff0ee; color:#9d3030; }

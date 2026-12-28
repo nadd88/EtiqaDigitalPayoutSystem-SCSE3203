@@ -20,7 +20,7 @@ public class WalletDemoState {
     public synchronized Wallet wallet(String id) { return wallets.get(id); }
     public synchronized boolean owns(String id, String email) { var wallet = wallets.get(id); return wallet != null && wallet.email().equalsIgnoreCase(email); }
     public synchronized Wallet create(WalletForm form) {
-        var wallet = new Wallet("EMW-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(), form.getCustomerName(), form.getEmail(), form.getCurrency(), BigDecimal.ZERO.setScale(2), BigDecimal.ZERO.setScale(2), "Active", java.time.LocalDate.now());
+        var wallet = new Wallet("EMW-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT), form.getCustomerName(), form.getEmail(), form.getCurrency(), BigDecimal.ZERO.setScale(2), BigDecimal.ZERO.setScale(2), "Active", java.time.LocalDate.now());
         wallets.put(wallet.id(), wallet); return wallet;
     }
     public synchronized Wallet update(String id, WalletForm form) {
@@ -72,6 +72,14 @@ public class WalletDemoState {
         Wallet w = primaryWallet();
         wallets.put(w.id(), new Wallet(w.id(), w.customerName(), w.email(), w.currency(), w.balance(),
                 w.reservedFunds().add(amount), w.status(), java.time.LocalDate.now()));
+    }
+    public synchronized void restoreSampleWallet(Wallet wallet) { wallets.put(wallet.id(), wallet); }
+    public synchronized void settleSample(BigDecimal amount) {
+        Wallet w = primaryWallet();
+        if (!w.status().equals("Active") || !w.currency().equals("MYR") || amount.signum() <= 0 || w.reservedFunds().compareTo(amount) < 0 || w.balance().compareTo(amount) < 0)
+            throw new IllegalArgumentException("The wallet cannot complete this request. Reject it to release the reservation.");
+        wallets.put(w.id(), new Wallet(w.id(), w.customerName(), w.email(), w.currency(), w.balance().subtract(amount),
+                w.reservedFunds().subtract(amount), w.status(), java.time.LocalDate.now()));
     }
     public synchronized void releaseSample(BigDecimal amount) {
         Wallet w = primaryWallet();

@@ -52,9 +52,9 @@ Tests: `MAVEN_USER_HOME="$PWD/.build/maven" sh mvnw -Dmaven.repo.local="$PWD/.bu
 
 ## What remains beyond this update
 
-- Real bank verification, OTP, transfers and settlement.
-- Durable storage of teammates' entire wallet catalogues, payout credit history and browser transaction records. Banking saves the primary wallet's current numeric balance; it does not make those other records durable. A completed payout's idempotency reference is still memory-only, so do not replay old payout completions after restart as if this were a payment system.
-- General customer ownership, separate per-browser review state, durable review tokens and a shared atomic wallet ledger across all modules. Current sign-in uses the existing fixed classroom customer and demo roles.
+- Real bank verification, OTP, transfers and settlement. Staff can now record simulated completion/rejection.
+- Durable storage of teammates' entire wallet catalogues, payout-management browser records and legacy browser transactions. Credited payout references/entries now persist atomically with the primary banking balance; duplicate credits are prevented after restart.
+- General customer ownership and a shared production ledger across all modules. Reviews are now isolated per session and invalidated after use/reset; they deliberately do not survive server restarts. Current sign-in uses fixed classroom accounts.
 - Database migrations and production concurrency/reconciliation. Run only one app process against this local database.
 
 ## Full course-material review
@@ -62,3 +62,5 @@ Tests: `MAVEN_USER_HOME="$PWD/.build/maven" sh mvnw -Dmaven.repo.local="$PWD/.bu
 The subsequent review of the original Week 11 lecture and three supplementary worksheets confirmed that relationships, JPQL and rollback also belong to the supplied material. These are now implemented; see [course coverage through Week 11](member4-course-coverage.md) for the source/topic map, linked account history, field errors, JDBC comparison and failure tests.
 
 Stop at these Week 11 learning concepts before taking on external banking integration.
+
+The [demo readiness audit](demo-readiness-audit.md) supersedes earlier limitations for staff processing, session reviews and durable payout replay protection.

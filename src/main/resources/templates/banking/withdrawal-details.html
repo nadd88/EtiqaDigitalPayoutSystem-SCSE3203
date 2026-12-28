@@ -63,6 +63,8 @@
                             </span>
                         </dd>
                     </div>
+                    <div><dt>Last updated</dt><dd th:text="${request.displayUpdatedDate}"></dd></div>
+                    <div th:if="${!#strings.isEmpty(request.statusNote)}"><dt>Processing note</dt><dd th:text="${request.statusNote}"></dd></div>
                 </dl>
                 <ol class="request-timeline">
                     <li>
@@ -74,8 +76,9 @@
                     <li th:if="${request.status == 'Cancelled'}">
                         Cancelled · funds released
                     </li>
+                    <li th:if="${request.status == 'Rejected'}">Rejected · funds released</li>
                     <li th:if="${request.status == 'Completed'}">
-                        Completed · sample history
+                        Completed · simulation recorded
                     </li>
                 </ol>
                 <div class="form-actions">

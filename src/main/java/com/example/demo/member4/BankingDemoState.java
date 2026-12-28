@@ -13,14 +13,16 @@ import java.util.UUID;
  * Guest journeys stay session-only. Controllers synchronize mutations on this state.
  * No bank API or real payment processing is implemented.
  */
-public class BankingDemoState {
+public final class BankingDemoState {
     public static final List<String> BANKS = List.of("Maybank", "CIMB Bank", "Public Bank", "RHB Bank", "Hong Leong Bank", "Bank Islam");
     private final Map<String, BankAccount> accounts = new LinkedHashMap<>();
     private final Map<String, WithdrawalRequest> requests = new LinkedHashMap<>();
-    private final BigDecimal balance = new BigDecimal("2450.00");
+    private BigDecimal balance = new BigDecimal("2450.00");
     private final com.example.demo.member1.WalletDemoState sharedWallet;
     private final com.example.demo.member4.persistence.BankingPersistenceService persistence;
     private Review review;
+    private String reviewGeneration = UUID.randomUUID().toString();
+    private final java.util.Set<String> usedReviewTokens = new java.util.HashSet<>();
     private int nextReference = 1002;
     public BankingDemoState() { this(null); }
     public BankingDemoState(com.example.demo.member1.WalletDemoState sharedWallet) {
@@ -92,16 +94,22 @@ public class BankingDemoState {
         if (amount.compareTo(getAvailable()) > 0) return "This amount exceeds your available sample balance. Enter a smaller amount.";
         return null;
     }
-    public Review prepareReview(String accountId, String amountText) {
+    public Review createReview(String accountId, String amountText) {
         String error = validateWithdrawal(accountId, amountText);
         if (error != null) throw new IllegalArgumentException(error);
-        review = new Review(UUID.randomUUID().toString(), account(accountId), new BigDecimal(amountText).setScale(2));
+        return new Review(UUID.randomUUID().toString(), account(accountId), new BigDecimal(amountText).setScale(2), reviewGeneration);
+    }
+    public Review prepareReview(String accountId, String amountText) {
+        review = createReview(accountId, amountText);
         return review;
     }
     public Review getReview() { return review; }
-    public WithdrawalRequest submit(String token) {
-        if (review == null || !review.token().equals(token)) throw new IllegalArgumentException("That review has expired or was already submitted. Please review a new request.");
-        var current = review;
+    public WithdrawalRequest submit(String token) { return submit(review, token); }
+    public WithdrawalRequest submit(Review draft, String token) {
+        if (draft == null || !draft.token().equals(token) || !draft.generation().equals(reviewGeneration) || usedReviewTokens.contains(token)) throw new IllegalArgumentException("That review has expired or was already submitted. Please review a new request.");
+        var current = draft;
+        if (!current.account().equals(account(current.account().id())))
+            throw new IllegalArgumentException("The selected account has changed. Please review the withdrawal again.");
         String error = validateWithdrawal(current.account().id(),current.amount().toPlainString());
         if (error != null) throw new IllegalArgumentException(error);
         var request = new WithdrawalRequest("WD-" + nextReference++,current.account().id(),current.account().bank(),current.account().holder(),current.account().getMaskedNumber(),current.amount(),"Pending",LocalDateTime.now());
@@ -109,6 +117,7 @@ public class BankingDemoState {
         requests.put(request.id(),request);
         review = null;
         flushPersistence();
+        usedReviewTokens.add(token);
         return request;
     }
     public boolean cancel(String id) {
@@ -119,12 +128,34 @@ public class BankingDemoState {
         flushPersistence();
         return true;
     }
+    public boolean complete(String id) {
+        var request = requests.get(id);
+        if (request == null || !request.isPending()) return false;
+        if (sharedWallet != null) sharedWallet.settleSample(request.amount());
+        else balance = balance.subtract(request.amount());
+        requests.put(id, request.complete());
+        flushPersistence();
+        return true;
+    }
+    public boolean reject(String id, String reason) {
+        var request = requests.get(id);
+        if (request == null || !request.isPending()) return false;
+        if (reason == null || reason.isBlank() || reason.trim().length() > 200) throw new IllegalArgumentException("Enter a rejection reason of 1–200 characters.");
+        if (sharedWallet != null) sharedWallet.releaseSample(request.amount());
+        requests.put(id, request.reject(reason.trim()));
+        flushPersistence();
+        return true;
+    }
     public void resetSample() {
         if (sharedWallet != null) {
             BigDecimal reserved = requests.values().stream().filter(WithdrawalRequest::isPending).map(WithdrawalRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
             if (reserved.signum() > 0) sharedWallet.releaseSample(reserved);
         }
-        accounts.clear(); requests.clear(); review = null; nextReference = 1002; seed();
+        var simulatedDebits = requests.values().stream().filter(r -> r.status().equals("Completed") && !r.id().equals("WD-1001"))
+            .map(WithdrawalRequest::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (sharedWallet != null) sharedWallet.restoreBankingSample(sharedWallet.primaryWallet().balance().add(simulatedDebits), sharedWallet.primaryWallet().reservedFunds());
+        else balance = balance.add(simulatedDebits);
+        accounts.clear(); requests.clear(); review = null; reviewGeneration = UUID.randomUUID().toString(); usedReviewTokens.clear(); seed();
         flushPersistence();
     }
     public boolean isPersistent() { return persistence != null; }
@@ -134,10 +165,12 @@ public class BankingDemoState {
     }
     private void restore(Snapshot saved) {
         accounts.clear(); requests.clear(); review = null;
+        reviewGeneration = UUID.randomUUID().toString(); usedReviewTokens.clear();
         saved.accounts().forEach(a -> accounts.put(a.id(), a));
         saved.requests().forEach(r -> requests.put(r.id(), r));
         nextReference = saved.nextReference();
         if (sharedWallet != null) sharedWallet.restoreBankingSample(saved.walletBalance(), saved.reserved());
+        else balance = saved.walletBalance();
     }
     public void flushPersistence() {
         if (persistence == null) return;
@@ -149,8 +182,10 @@ public class BankingDemoState {
         }
     }
     public record Snapshot(List<BankAccount> accounts, List<WithdrawalRequest> requests, int nextReference,
-                           BigDecimal walletBalance, BigDecimal reserved) {}
-    public record Review(String token, BankAccount account, BigDecimal amount) {
+                           BigDecimal walletBalance, BigDecimal reserved) {
+        public Snapshot { accounts=List.copyOf(accounts); requests=List.copyOf(requests); }
+    }
+    public record Review(String token, BankAccount account, BigDecimal amount, String generation) implements java.io.Serializable {
         public String getToken() { return token; }
         public BankAccount getAccount() { return account; }
         public BigDecimal getAmount() { return amount; }

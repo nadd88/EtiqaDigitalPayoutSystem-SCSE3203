@@ -15,32 +15,3 @@ document.querySelectorAll("[data-toggle-password]").forEach((button) => {
         button.setAttribute("aria-pressed", String(showPassword));
     });
 });
-
-document.querySelectorAll("[data-demo-login]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const destination = form.getAttribute("data-success-url");
-
-        if (destination) {
-            window.location.assign(destination);
-            return;
-        }
-
-        const feedback = form.querySelector("[data-login-feedback]");
-
-        if (feedback) {
-            feedback.textContent = "This is a demo login page. No credentials are checked or sent.";
-        }
-    });
-});
-
-document.querySelectorAll("[data-demo-link]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-        event.preventDefault();
-        const feedback = document.querySelector("[data-login-feedback]");
-
-        if (feedback) {
-            feedback.textContent = link.getAttribute("data-demo-message");
-        }
-    });
-});

@@ -22,7 +22,7 @@ public class BankingPersistenceService {
         var banks = accounts.findAll().stream().sorted(Comparator.comparingInt(BankAccountEntity::getPosition))
             .map(a -> new BankAccount(a.getId(), a.getBank(), a.getHolder(), a.getAccountNumber(), a.getNickname(), a.getDefaultAccount())).toList();
         var withdrawals = requests.findAll().stream().sorted(Comparator.comparing(WithdrawalEntity::getSubmittedAt))
-            .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt())).toList();
+            .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt(), r.getUpdatedAt(), r.getStatusNote())).toList();
         return new BankingDemoState.Snapshot(banks, withdrawals, saved.getNextReference(), saved.getWalletBalance(), saved.getReserved());
     }
     @Transactional(readOnly=true)
@@ -32,7 +32,7 @@ public class BankingPersistenceService {
     @Transactional(readOnly=true)
     public List<WithdrawalRequest> history(String status, String accountId) {
         return requests.findHistory(status, accountId).stream()
-            .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt())).toList();
+            .map(r -> new WithdrawalRequest(r.getId(), r.getAccountId(), r.getBank(), r.getHolder(), r.getMaskedNumber(), r.getAmount(), r.getStatus(), r.getSubmittedAt(), r.getUpdatedAt(), r.getStatusNote())).toList();
     }
     @Transactional
     public void save(BankingDemoState.Snapshot snapshot) {
@@ -47,6 +47,7 @@ public class BankingPersistenceService {
         requests.deleteAllById(requests.findAll().stream().map(WithdrawalEntity::getId).filter(id -> !requestIds.contains(id)).toList());
         requests.saveAll(snapshot.requests().stream().map(r -> {
             var row = new WithdrawalEntity(r.id(), r.accountId(), r.bank(), r.holder(), r.maskedNumber(), r.amount(), r.status(), r.submittedAt());
+            row.setAudit(r.updatedAt(), r.statusNote());
             row.setLinkedAccount(linkedAccounts.get(r.accountId()));
             return row;
         }).toList());

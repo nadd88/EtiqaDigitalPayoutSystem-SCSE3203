@@ -2,7 +2,7 @@ package com.example.demo.member4;
 
 /** A fictional payout destination for the Phase 1 demo, not a verified bank connection. */
 public record BankAccount(String id, String bank, String holder, String number,
-                          String nickname, boolean defaultAccount) {
+                          String nickname, boolean defaultAccount) implements java.io.Serializable {
     public String getId() { return id; }
     public String getBank() { return bank; }
     public String getHolder() { return holder; }
