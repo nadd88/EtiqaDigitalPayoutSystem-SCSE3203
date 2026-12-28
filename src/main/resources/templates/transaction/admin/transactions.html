@@ -154,9 +154,10 @@
 </dialog>
 
 <div th:replace="~{fragments/receipt-preview :: receiptPreview}"></div>
-<script th:src="@{/vendor/jspdf-2.5.1.umd.min.js}" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" defer></script>
+<script th:src="@{/vendor/jspdf-4.2.1.umd.min.js}" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" defer></script>
 <script th:src="@{/js/transaction-receipts.js}" defer></script>
-<script th:inline="javascript">window.etiqaIntegratedTransactions = /*[[${integratedTransactions}]]*/ [];</script>
+<script id="integratedTransactionData" type="application/json" th:inline="javascript">/*[[${integratedTransactions}]]*/ []</script>
+<script th:src="@{/js/admin-bootstrap.js}" defer></script>
 <script th:src="@{/js/admin-transactions.js}" defer></script>
 </body>
 </html>

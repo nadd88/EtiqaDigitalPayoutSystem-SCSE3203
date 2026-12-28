@@ -174,3 +174,5 @@ The [Member 4 course coverage map](docs/member4-course-coverage.md) links the su
 ## Demo audit and quality check
 
 Run `sh scripts/check-demo.sh` for regression tests, JavaScript syntax checks (when Node is installed), executable packaging and SpotBugs static analysis. See the [readiness audit and full demo path](docs/demo-readiness-audit.md) for fixed bugs, verification details, staff completion/rejection and remaining classroom limits. No real bank transfer occurs.
+
+See [flow and security verification](docs/flow-security-checks.md) for login continuation, connected journeys, the navigation crawl, patched Tomcat/jsPDF versions and the repeatable OSV dependency check.

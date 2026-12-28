@@ -86,7 +86,8 @@
         </div>
     </main>
 </div>
-<script th:inline="javascript">window.etiqaIntegratedTransactions = /*[[${integratedTransactions}]]*/ [];</script>
+<script id="integratedTransactionData" type="application/json" th:inline="javascript">/*[[${integratedTransactions}]]*/ []</script>
+<script th:src="@{/js/admin-bootstrap.js}" defer></script>
 <script th:src="@{/js/admin-transactions.js}" defer></script>
 </body>
 </html>

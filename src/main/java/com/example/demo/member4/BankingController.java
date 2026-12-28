@@ -45,9 +45,10 @@ public class BankingController {
     String accounts() { return "banking/accounts"; }
 
     @GetMapping("/accounts/new")
-    String newAccount(Model model) {
+    String newAccount(@RequestParam(defaultValue="") String continueTo, Model model) {
         var form = new BankAccountForm(); form.setHolder("Alex Morgan");
         model.addAttribute("accountForm",form); model.addAttribute("editing",false);
+        model.addAttribute("continueTo", "withdrawal".equals(continueTo) ? "withdrawal" : "");
         return "banking/account-form";
     }
     @GetMapping("/accounts/{id}")
@@ -64,10 +65,11 @@ public class BankingController {
         return "banking/account-form";
     }
     @PostMapping("/accounts/save")
-    String saveAccount(@RequestParam(required=false) String id, @ModelAttribute("accountForm") BankAccountForm form,
+    String saveAccount(@RequestParam(required=false) String id, @RequestParam(defaultValue="") String continueTo, @ModelAttribute("accountForm") BankAccountForm form,
                        org.springframework.validation.BindingResult binding, HttpSession session, Model model, RedirectAttributes flash) {
         var demo = state(session);
         synchronized (demo) {
+            model.addAttribute("continueTo", "withdrawal".equals(continueTo) ? "withdrawal" : "");
             if (id != null) account(demo,id);
             validator.validate(form, binding);
             if (!binding.hasErrors()) {
@@ -81,6 +83,7 @@ public class BankingController {
             }
             var saved = demo.saveAccount(id,form);
             flash.addFlashAttribute("notice",id == null ? "Bank account saved. Ownership has not been verified by the bank." : "Bank account updated.");
+            if (id == null && "withdrawal".equals(continueTo)) return "redirect:/banking/withdrawals/new?accountId=" + saved.id();
             return "redirect:/banking/accounts/" + saved.id();
         }
     }
@@ -101,11 +104,15 @@ public class BankingController {
         return "redirect:/banking/accounts";
     }
     @GetMapping("/withdrawals/new")
-    String withdrawal(Model model, HttpSession session) {
+    String withdrawal(@RequestParam(defaultValue="") String accountId, Model model, HttpSession session) {
         var demo = state(session);
         synchronized (demo) {
             var review = draft(session);
-            model.addAttribute("selectedAccount",review == null ? "" : review.account().id());
+            if (!accountId.isEmpty()) {
+                account(demo, accountId);
+                session.removeAttribute("bankingReview");
+            }
+            model.addAttribute("selectedAccount",!accountId.isEmpty() ? accountId : (review == null ? "" : review.account().id()));
             model.addAttribute("amount",review == null ? "" : review.amount().toPlainString());
         }
         model.addAttribute("section","withdraw");

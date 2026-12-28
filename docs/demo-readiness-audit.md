@@ -17,18 +17,18 @@ Audit of the integrated course demo, centred on Member 4's banking modules and t
 | Reset could leave a simulated debit behind and reuse request references | Banking rehearsal reset restores its simulated debits, releases holds, preserves payout credits, invalidates old drafts and keeps the next request reference increasing |
 | Database write failures could leave the screen implying success | Atomic rollback and state restoration are checked; banking database failures receive a friendly 503 response |
 | Login offered inactive remember/registration/recovery controls | Unsupported controls were removed; the supplied classroom accounts remain the sign-in method |
-| Receipt export depended on public CDN access | The existing jsPDF bundle is served locally with its original license and verified integrity; no dependency upgrade was made |
+| Receipt export depended on public CDN access | jsPDF is served locally with its original license and verified integrity; the later security review upgraded it to 4.2.1 |
 
 ## Checks performed
 
-- 32 Java tests pass, including real rendered form journeys, permissions/CSRF, two independent browser sessions, simultaneous over-balance submissions, stale/duplicate reviews, staff completion/rejection, database rollback and full application restart recovery.
+- 40 Java tests pass, including real rendered form journeys, permissions/CSRF, two independent browser sessions, simultaneous over-balance submissions, stale/duplicate reviews, staff completion/rejection, database rollback and full application restart recovery.
 - JavaScript syntax checks pass, including the local PDF bundle.
 - The executable JAR builds and starts against the preserved local database. Read-only running-app smoke checks pass for customer banking/wallet pages, the staff desk, cross-role 403 responses, the local PDF asset, and application health.
 - SpotBugs runs with Max effort and Low threshold: zero remaining findings after nine narrow, documented exclusions in `config/spotbugs-exclude.xml`. These cover intentional shared Spring/DataSource references, the coordinator's shared state accessor, restoring state before rethrowing an unchecked failure, and the Spring security builder's checked-exception contract. No bug category is globally disabled.
 - Tests verify that a credited payout survives restart without a second credit, and that a failed credit record write rolls back the balance.
 - Tests verify that two concurrent RM2,000 requests against RM2,450 accept exactly one and leave RM450 available with RM2,000 reserved.
 
-Run all checks with `sh scripts/check-demo.sh`. Detailed generated reports are in `target/surefire-reports/` and `target/spotbugsXml.xml` and stay out of Git. This is source/static/regression verification, not a dependency vulnerability scan or a guarantee of production security.
+Run all checks with `sh scripts/check-demo.sh`. Detailed generated reports are in `target/surefire-reports/` and `target/spotbugsXml.xml` and stay out of Git. The subsequent [flow/security verification](flow-security-checks.md) also documents an OSV dependency scan and remediation. These checks are not a guarantee of production security.
 
 ## Full working demonstration
 

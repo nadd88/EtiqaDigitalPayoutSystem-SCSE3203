@@ -1,6 +1,7 @@
 # Receipt PDF library
 
-This is the unchanged jsPDF 2.5.1 UMD bundle already used by the project, now served locally so receipt generation does not require classroom internet. Its upstream MIT license notice is retained inside the file. This change does not upgrade the existing dependency.
+jsPDF 4.2.1 UMD browser bundle, served locally for offline receipt generation. Upgraded from 2.5.1 during the security review. The upstream MIT license is retained in the bundle and jspdf-LICENSE.txt.
 
-Source: https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
-Integrity: sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk
+Source: https://registry.npmjs.org/jspdf/-/jspdf-4.2.1.tgz
+Archive integrity (npm metadata): sha512-YyAXyvnmjTbR4bHQRLzex3CuINCDlQnBqoSYyjJwTP2x9jDLuKDzy7aKUl0hgx3uhcl7xzg32agn5vlie6HIlQ==
+Browser asset integrity: sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3

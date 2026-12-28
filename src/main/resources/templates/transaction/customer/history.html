@@ -103,7 +103,7 @@
                         <td th:text="${entry.date}">Date</td>
                         <td class="amount" th:classappend="${entry.type == 'withdrawal' ? 'negative' : ''}" th:text="(${entry.type == 'withdrawal' ? '- RM ' : '+ RM '}) + ${#numbers.formatDecimal(entry.amount,1,'COMMA',2,'POINT')}">RM 0.00</td>
                         <td><span class="status" th:classappend="${entry.status}" th:text="${#strings.capitalize(entry.status)}">Completed</span></td>
-                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><button th:if="${entry.status == 'completed'}" type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
+                        <td class="customer-transaction-actions"><button type="button" class="view-link" data-view-transaction>View Details</button><a class="view-link" th:if="${entry.type == 'withdrawal'}" th:href="@{/banking/withdrawals/{id}(id=${#strings.substringAfter(entry.id,'WITHDRAWAL-')})}">View withdrawal</a><button th:if="${entry.status == 'completed'}" type="button" class="view-link" data-preview-receipt>Download Receipt</button></td>
                     </tr>
                     <tr data-id="TXN1001" data-type="payout" data-status="completed" data-customer-id="CUST2048" data-date="04 Dec 2026" data-time="10:25 AM" data-completed-at="2026-12-04T10:28:00">
                         <td>#TXN1001</td>
@@ -203,7 +203,7 @@
 </dialog>
 
 <div th:replace="~{fragments/receipt-preview :: receiptPreview}"></div>
-<script th:src="@{/vendor/jspdf-2.5.1.umd.min.js}" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" defer></script>
+<script th:src="@{/vendor/jspdf-4.2.1.umd.min.js}" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" defer></script>
 <script th:src="@{/js/transaction-receipts.js}" defer></script>
 <script th:src="@{/js/customer-history.js}" defer></script>
 </body>

@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+        <!-- Temporary Tomcat 11 patch override for GHSA-hjgg-fgrg-v37h; revisit with a Boot baseline upgrade. -->
+        <tomcat.version>11.0.30</tomcat.version>
 	</properties>
 	<dependencies>
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>

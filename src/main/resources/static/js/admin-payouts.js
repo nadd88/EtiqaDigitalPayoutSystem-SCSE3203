@@ -245,6 +245,7 @@
                 const button = statusForm.querySelector('[type="submit"]');
                 if (button) button.disabled = true;
                 try {
+                    if (!payout.history?.[0]?.at) throw new Error("This record is missing its creation history. Create a new payout record before crediting it.");
                     const response = await fetch("/demo/payout-credit", {
                         method: "POST",
                         headers: { "Content-Type": "application/json",
@@ -252,6 +253,10 @@
                         body: JSON.stringify({ reference: payout.id + ":" + payout.history[0].at,
                             payoutId: payout.id, customerId: payout.customerId, amount: Number(payout.amount) })
                     });
+                    if (response.redirected || response.status === 401 || response.status === 403)
+                        throw new Error("Your staff session ended or access was denied. Sign in again and check the payout before retrying.");
+                    if (!response.headers.get("content-type")?.includes("application/json"))
+                        throw new Error("The payout result could not be confirmed. Check its history before retrying.");
                     const data = await response.json();
                     if (!response.ok) throw new Error(data.message || "Demo credit failed. Please sign in as staff.");
                     payout.demoWalletCredit = true;

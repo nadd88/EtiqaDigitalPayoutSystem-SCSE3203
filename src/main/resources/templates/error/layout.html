@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(code, heading, explanation)">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${heading} + ' | Etiqa eMoney'">Etiqa eMoney</title><link rel="stylesheet" th:href="@{/css/recovery.css}"></head>
+<body><main>
+    <a class="brand" th:href="@{/}">eTiQa <small>eMoney</small></a>
+    <p class="code" th:text="${code}"></p><h1 th:text="${heading}"></h1><p th:text="${explanation}"></p>
+    <nav aria-label="Recovery options">
+        <a class="primary" th:if="${demoSignedIn == true}" th:href="${demoStaff == true} ? @{/transactions/admin} : @{/transactions/customer}">Return to my portal</a>
+        <a th:href="@{/}">Home</a>
+        <form th:if="${demoSignedIn == true}" method="post" th:action="@{/wallets/logout}"><button type="submit">Sign out to switch accounts</button></form>
+        <a th:unless="${demoSignedIn == true}" th:href="@{/login/customer}">Customer sign in</a>
+        <a th:unless="${demoSignedIn == true}" th:href="@{/login/admin}">Staff sign in</a>
+    </nav>
+</main></body></html>

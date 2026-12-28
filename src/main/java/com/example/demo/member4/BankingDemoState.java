@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * Classroom banking rules. Signed-in demo data is stored through the Week 11 JPA service.
- * Guest journeys stay session-only. Controllers synchronize mutations on this state.
+ * In-memory constructors support isolated tests. Controllers synchronize mutations on this state.
  * No bank API or real payment processing is implemented.
  */
 public final class BankingDemoState {

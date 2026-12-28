@@ -23,6 +23,7 @@
             <p>Sign in to access your digital payout account and manage your money with ease.</p>
         </div>
 
+        <p class="login-feedback" th:if="${demoSignedIn}">You are signed in to the other portal. Signing in here switches the account in this browser.</p>
         <form class="login-form" method="post" th:action="@{/wallets/login}">
             <input type="hidden" name="portal" value="customer">
             <p class="login-feedback" th:if="${param.error}" role="alert">Sign-in failed. Please check your demo account.</p>

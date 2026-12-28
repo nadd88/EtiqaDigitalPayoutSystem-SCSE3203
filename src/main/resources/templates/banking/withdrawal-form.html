@@ -38,7 +38,7 @@
                         <p>
                             Save a bank account before requesting a withdrawal.
                         </p>
-                        <a class="button primary-button" th:href="@{/banking/accounts/new}">
+                        <a class="button primary-button" th:href="@{/banking/accounts/new(continueTo='withdrawal')}">
                             Add bank account
                         </a>
                     </div>
@@ -101,7 +101,7 @@
                             Cancel a pending request to release its funds. No real money is moved.
                         </p>
                     </div>
-                    <a class="text-button" th:href="@{/banking/accounts/new}">
+                    <a class="text-button" th:href="@{/banking/accounts/new(continueTo='withdrawal')}">
                         + Save another payout account
                     </a>
                 </aside>

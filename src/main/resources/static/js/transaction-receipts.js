@@ -6,6 +6,8 @@
     let lastTrigger;
 
     const customerNames = {
+        CUS1001: "Alex Morgan",
+        CUS1002: "Jamie Lee",
         CUST001: "Alex Morgan",
         CUST002: "Daniel Lee",
         CUST003: "Priya Tan",
@@ -191,7 +193,7 @@
 
     function createPdf(receipt) {
         if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
-            feedback.textContent = "The PDF library could not be loaded. Check your connection and try again.";
+            feedback.textContent = "The local PDF library could not be loaded. Refresh this page and try again.";
             feedback.classList.add("is-error");
             return;
         }
@@ -236,7 +238,7 @@
         const rows = [
             [["Receipt ID", receipt.receiptId], ["Transaction ID", receipt.transactionId]],
             [["Customer Full Name", receipt.customerName], ["Customer ID", receipt.customerId]],
-            [["Transaction Type", receipt.transactionType], ["Payout Amount", `RM ${receipt.amount.toFixed(2)}`]],
+            [["Transaction Type", receipt.transactionType], ["Transaction Amount", `RM ${receipt.amount.toFixed(2)}`]],
             [["Payment Method", receipt.paymentMethod], ["Transaction Date", receipt.transactionDate]],
             [["Completion Date", receipt.completionDate], ["Transaction Status", receipt.status]]
         ];

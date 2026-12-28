@@ -70,8 +70,9 @@
                     <a class="button secondary-button" th:href="@{/banking/accounts}">
                         Bank accounts
                     </a>
-                    <a class="button primary-button" th:href="@{/banking/withdrawals}">
-                        View request history →
+                    <a class="button secondary-button" th:href="@{/wallets/balance}">View wallet balance</a>
+                    <a class="button primary-button" th:href="@{/banking/withdrawals/{id}(id=${request.id})}">
+                        Track this request →
                     </a>
                 </div>
             </div>

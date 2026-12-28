@@ -85,6 +85,8 @@
                     <a class="button secondary-button" th:href="@{/banking/withdrawals}">
                         Back to history
                     </a>
+                    <a class="button secondary-button" th:href="@{/wallets/balance}">View wallet balance</a>
+                    <a class="button secondary-button" th:href="@{/transactions/customer/history}">View transactions</a>
                     <a th:if="${request.pending}" class="button danger-outline" th:href="@{/banking/withdrawals/{id}/cancel(id=${request.id})}">
                         Cancel request
                     </a>

@@ -13,7 +13,7 @@
                         Save a payout destination using sample details.
                     </p>
                 </div>
-                <a class="text-button" th:href="@{/banking/accounts}">
+                <a class="text-button" th:href="${continueTo == 'withdrawal'} ? @{/banking/withdrawals/new} : @{/banking/accounts}">
                     ← Back to accounts
                 </a>
             </div>
@@ -29,6 +29,7 @@
                         <div th:if="${#fields.hasGlobalErrors()}" class="alert error-alert" role="alert">
                             <p th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
                         </div>
+                        <input th:if="${continueTo == 'withdrawal'}" type="hidden" name="continueTo" value="withdrawal">
                         <input th:if="${editing}" type="hidden" name="id" th:value="${accountId}">
                         <label for="bank">
                             Bank name
@@ -77,10 +78,10 @@
                         </label>
                         <p class="field-error" th:if="${#fields.hasErrors('defaultAccount')}" th:errors="*{defaultAccount}" role="alert"></p>
                         <div class="form-actions">
-                            <a class="button secondary-button" th:href="@{/banking/accounts}">
+                            <a class="button secondary-button" th:href="${continueTo == 'withdrawal'} ? @{/banking/withdrawals/new} : @{/banking/accounts}">
                                 Cancel
                             </a>
-                            <button class="primary-button" type="submit" th:text="${editing} ? 'Save changes' : 'Save account'">
+                            <button class="primary-button" type="submit" th:text="${editing ? 'Save changes' : (continueTo == 'withdrawal' ? 'Save and continue' : 'Save account')}">
                             </button>
                         </div>
                     </form>
