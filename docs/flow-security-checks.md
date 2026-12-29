@@ -36,3 +36,9 @@ Sources: [Tomcat advisory](https://github.com/advisories/GHSA-hjgg-fgrg-v37h), [
 4. Start with `sh scripts/run-demo.sh` and follow the [full demo path](demo-readiness-audit.md). The security headers allow local scripts; inline admin state is now inert JSON read by an external bootstrap.
 
 The CSP intentionally permits inline styles for the existing Thymeleaf percentage meters, but does not permit inline script execution or eval. Routes not explicitly classified are denied. The classroom demo's fixed accounts, browser-stored payout-management metadata, simulated transfers and single-customer banking design remain the limits described in the readiness audit. A manual visual rehearsal is still needed when browser automation is unavailable.
+
+## Browser record storage follow-up
+
+Payout pages validate stored record structure before rendering. Missing storage is seeded once; valid empty lists stay empty. Unreadable or damaged originals are preserved, with an accessible warning instead of a page crash. Failed writes restore the last saved in-memory list, retain the form/dialog and suppress success messages. Saves also reject a changed storage snapshot so another tab's newer records are not silently overwritten. Reload before retrying a conflicting save. This comparison reduces stale-tab mistakes; localStorage is not a transactional multi-user database.
+
+The new fake-DOM storage unit test covers malformed JSON and records, duplicate IDs, invalid dates/times, numeric validation, blocked reads, quota failures, failed-save rollback, explicit repair and stale-tab conflicts. The full Java tests, PDF export test, syntax checks, packaging and SpotBugs also pass after this change. If a payout credit reached the server before a browser save failed, it remains visible in server wallet/transaction history; the warning explicitly explains this boundary. Browser storage is not trusted authorization or the wallet ledger.

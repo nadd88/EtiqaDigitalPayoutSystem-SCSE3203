@@ -214,7 +214,7 @@
             if (changes.length) {
                 Object.assign(payout,updates);
                 payout.history.push({status:payout.status,action:"edited",at:new Date().toISOString(),remark:"Payout details updated: "+changes.join(", ")+".",changedFields:changes});
-                savePayouts();
+                if (!savePayouts()) return;
             }
             editDialog.close(); notify(`${payout.id} details ${changes.length ? "updated" : "unchanged"}.`);
         });
@@ -272,7 +272,7 @@
             payout.history.push({ status: nextStatus.value, at: timestamp, remark: nextStatus.value === "rejected"
                 ? `Rejected: ${statusReason.value.trim()}`
                 : nextStatus.value === "completed" ? (payout.paymentMethod === "eMoney Wallet" ? "Simulated wallet credit completed. No real funds moved." : "Legacy payout marked completed in demo. No real funds moved.") : "Payout is being processed." });
-            savePayouts();
+            if (!savePayouts()) return;
             statusDialog.close();
             displayAdminPayouts();
             updateSummary();
@@ -294,7 +294,7 @@
             payout.cancelReason = reason;
             payout.cancelledAt = timestamp;
             payout.history.push({ status: "cancelled", at: timestamp, remark: `Cancelled: ${reason}` });
-            savePayouts();
+            if (!savePayouts()) return;
             voidDialog.close();
             displayAdminPayouts();
             updateSummary();
@@ -376,7 +376,7 @@
                 history: [{ status: "pending", at: timestamp, remark: "Payout registered. Awaiting processing." }]
             };
             payouts.push(payout);
-            savePayouts();
+            if (!savePayouts()) return;
             reviewDialog.close();
             form.reset();
             const notice = document.getElementById("recordPayoutSuccess");
