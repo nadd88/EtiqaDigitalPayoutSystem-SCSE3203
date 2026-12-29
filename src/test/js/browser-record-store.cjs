@@ -72,3 +72,73 @@ for (const mutate of [r => r.push(structuredClone(r[0])), r => r[0].amount = '15
     const before = f.raw(); assert.equal(store.save(bad), false); assert.equal(f.raw(), before);
 }
 console.log('Browser record storage: validation, blocked/quota failures, rollback, repair and stale-tab protection passed.');
+
+// Exercise the real record-form handlers, including their failed-save UI branches.
+function recordForm(kind) {
+    const f = fixture();
+    let failWrite = false;
+    const setItem = f.context.localStorage.setItem;
+    f.context.localStorage.setItem = (key, value) => {
+        if (failWrite) throw Error('quota');
+        setItem(key, value);
+    };
+    const ids = kind === 'payout' ? [
+        'recordPayoutForm','payoutCustomerId','payoutType','payoutAmount','payoutDate','payoutTime',
+        'paymentMethod','paymentReference','payoutRemarks','recordPayoutReviewDialog','confirmRecordPayout',
+        'reviewPayoutId','reviewPayoutCustomer','reviewPayoutType','reviewPayoutAmount','reviewPayoutDate',
+        'reviewPayoutMethod','reviewPayoutReference','reviewPayoutRemarks','recordPayoutSuccess'
+    ] : [
+        'recordTransactionForm','customerId','transactionType','transactionAmount','transactionDate','transactionTime',
+        'transactionDescription','recordReviewDialog','recordSuccess','reviewCustomerId','reviewType',
+        'reviewAmount','reviewDateTime','reviewDescription','confirmRecordButton'
+    ];
+    const elements = new Map();
+    for (const id of ids) elements.set(id, {
+        value: '', dataset: {}, events: {}, textContent: '', children: [], hidden: true, resets: 0,
+        addEventListener(name, callback) { this.events[name] = callback; },
+        dispatchEvent(event) { this.events[event.type]?.(event); },
+        setCustomValidity() {}, reportValidity() {return true;},
+        reset() {this.resets++;}, showModal() {this.open = true;}, close() {this.open = false;},
+        replaceChildren() {this.children = [];}, append(...children) {this.children.push(...children);}
+    });
+    const previousGet = f.context.document.getElementById;
+    f.context.document.getElementById = id => elements.get(id) || previousGet(id) || null;
+    f.context.document.querySelectorAll = () => [];
+    f.context.document.createTextNode = text => ({textContent: text});
+    f.context.Event = class {constructor(type) {this.type = type;}};
+    f.context.confirm = () => true;
+    f.context.URLSearchParams = URLSearchParams;
+    f.context.location = {search: ''};
+    const get = id => elements.get(id);
+    if (kind === 'payout') payout(f);
+    else f.context.etiqaIntegratedTransactions = [{id:'TXN9000', integrated:true}];
+    vm.runInContext(script(kind === 'payout' ? 'admin-payouts.js' : 'admin-transactions.js'), f.context);
+    const form = get(kind === 'payout' ? 'recordPayoutForm' : 'recordTransactionForm');
+    const dialog = get(kind === 'payout' ? 'recordPayoutReviewDialog' : 'recordReviewDialog');
+    const success = get(kind === 'payout' ? 'recordPayoutSuccess' : 'recordSuccess');
+    const button = get(kind === 'payout' ? 'confirmRecordPayout' : 'confirmRecordButton');
+    get(kind === 'payout' ? 'payoutCustomerId' : 'customerId').value = 'CUS1001';
+    get(kind === 'payout' ? 'payoutType' : 'transactionType').value = kind === 'payout' ? 'Insurance Claim' : 'payout';
+    get(kind === 'payout' ? 'payoutAmount' : 'transactionAmount').value = '20.50';
+    if (kind === 'payout') get('paymentMethod').value = 'eMoney Wallet';
+    form.events.submit({preventDefault(){}});
+    assert.equal(dialog.open, true);
+    failWrite = true;
+    button.events.click();
+    assert.equal(dialog.open, true, kind + ': keep review open on failure');
+    assert.equal(form.resets, 0, kind + ': keep entered values on failure');
+    assert.equal(success.hidden, true, kind + ': do not claim success');
+    assert.equal(JSON.parse(f.raw()).length, 5);
+    failWrite = false;
+    button.events.click();
+    assert.equal(dialog.open, false);
+    assert.equal(form.resets, 1);
+    assert.equal(success.hidden, false);
+    const saved = JSON.parse(f.raw());
+    assert.equal(saved.length, 6, kind + ': retry must not duplicate unsaved records');
+    assert.ok(saved.every(record => !record.integrated));
+    if (kind === 'transaction') assert.equal(saved[5].id, 'TXN9001', 'failed saves must retain integrated records in memory');
+}
+recordForm('payout');
+recordForm('transaction');
+console.log('Actual payout/transaction record handlers retain forms, suppress false success and safely retry failed writes.');

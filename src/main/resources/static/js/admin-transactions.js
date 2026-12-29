@@ -93,32 +93,19 @@
         }
     ];
 
-    function copySampleTransactions() {
-        return sampleTransactions.map(transaction => ({
-            ...transaction,
-            history: transaction.history.map(entry => ({ ...entry }))
-        }));
-    }
-
-    function loadTransactions() {
-        const savedRecords = window.localStorage.getItem(storageKey);
-        if (savedRecords === null) {
-            const initialRecords = copySampleTransactions();
-            window.localStorage.setItem(storageKey, JSON.stringify(initialRecords));
-            return initialRecords;
-        }
-
-        const records = JSON.parse(savedRecords);
-        if (!Array.isArray(records)) {
-            throw new Error("Saved admin transaction data must be a list.");
-        }
-        return records;
-    }
-
-    const transactions = [...loadTransactions().filter(t => !t.integrated), ...(window.etiqaIntegratedTransactions || [])];
+    const recordStore = window.EtiqaBrowserRecords.create({
+        key: storageKey, label: "Transaction records", seed: sampleTransactions,
+        validate: window.EtiqaBrowserRecords.isTransaction
+    });
+    const transactions = [...recordStore.load().filter(t => !t.integrated), ...(window.etiqaIntegratedTransactions || [])];
 
     function saveTransactions() {
-        window.localStorage.setItem(storageKey, JSON.stringify(transactions.filter(t => !t.integrated)));
+        const browserRecords = transactions.filter(t => !t.integrated);
+        if (recordStore.save(browserRecords)) return true;
+        // Restore local records without removing authoritative server history.
+        const integrated = transactions.filter(t => t.integrated);
+        transactions.splice(0, transactions.length, ...browserRecords, ...integrated);
+        return false;
     }
 
     function showManagementNotice(message) {
@@ -401,10 +388,11 @@
             at: timestamp,
             remark
         });
-        saveTransactions();
+        if (!saveTransactions()) return false;
         displayTransactions();
         displayRecentTransactions();
         displayAuditHistory();
+        return true;
     }
 
     function initializeManagementPage() {
@@ -463,7 +451,7 @@
                 openDetails(transaction);
             } else if (button.dataset.action === "receipt" && transaction.status === "completed") {
                 window.EtiqaTransactionReceipts.openForTransaction(transaction, button);
-            } else if (button.dataset.action === "update") {
+            } else if (button.dataset.action === "update" && !transaction.integrated) {
                 statusTargetId = transaction.id;
                 document.getElementById("statusUpdateTransactionId").textContent =
                     `${transaction.id} is currently ${titleCase(transaction.status)}.`;
@@ -479,7 +467,7 @@
                     nextStatus.append(option);
                 });
                 statusDialog.showModal();
-            } else if (button.dataset.action === "void") {
+            } else if (button.dataset.action === "void" && !transaction.integrated) {
                 voidTargetId = transaction.id;
                 voidReason.value = "";
                 voidReason.setCustomValidity("");
@@ -492,7 +480,7 @@
         statusForm.addEventListener("submit", event => {
             event.preventDefault();
             const transaction = findTransaction(statusTargetId);
-            if (!transaction) {
+            if (!transaction || transaction.integrated) {
                 statusDialog.close();
                 showManagementNotice("The selected transaction could not be found; no status was changed.");
                 return;
@@ -503,11 +491,11 @@
             if (!statusForm.reportValidity()) {
                 return;
             }
-            updateTransactionStatus(
+            if (!updateTransactionStatus(
                 transaction,
                 nextStatus.value,
                 `Status changed to ${titleCase(nextStatus.value)} in the frontend prototype.`
-            );
+            )) return;
             statusDialog.close();
         });
 
@@ -523,7 +511,7 @@
                 return;
             }
             const transaction = findTransaction(voidTargetId);
-            if (!transaction || transaction.status === "voided") {
+            if (!transaction || transaction.integrated || transaction.status === "voided") {
                 voidDialog.close();
                 showManagementNotice("The transaction could not be voided; no record was changed.");
                 return;
@@ -539,7 +527,7 @@
                 at: timestamp,
                 remark: `Voided: ${reason}`
             });
-            saveTransactions();
+            if (!saveTransactions()) return false;
             displayTransactions();
             displayRecentTransactions();
             displayAuditHistory();
@@ -642,7 +630,7 @@
                 ]
             };
             transactions.push(newTransaction);
-            saveTransactions();
+            if (!saveTransactions()) return false;
             reviewDialog.close();
             form.reset();
 
